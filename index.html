@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#15131c">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>間取りジェネレーター</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%222.500%22%20y%3D%222.500%22%20width%3D%2219%22%20height%3D%2219%22%20rx%3D%223%22%20fill%3D%22%23ff2d95%22/%3E%3Cpath%20d%3D%22M5.500%205.500h6v5.500h-6zM5.500%2013.500h6v5h-6z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M14%205.500h4.500v7H14z%22%20fill%3D%22%2318d6f0%22/%3E%3Cpath%20d%3D%22M14%2018.500v-3.500h4.500v3.500z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="AIチャットのロールプレイで使う、キャラの家を作るツール。一軒家・マンション・アパート・洋館など12種類の建物から、部屋の数と、部屋に置いてある物が決まり、コピーできる文章になる。家賃や条件つきの架空の物件情報も作れる。部屋の固定、入れ替え、書きかえ、保存、ダークモードつき。白地に黒い線、ピンクと水色のデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--soft2:#f2f0f5;--onband:#ffffff;color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#15131c;--sub:#5f5a6b;--line:#e4e0ea;--soft:#fff0f7;--band:#15131c;--frame:#15131c;--acc:#ff2d95;--cy:#18d6f0;--egg:#18d6f0;--rice:#15131c;--dot:rgba(21,19,28,.13);--likebg:#ffe0f0;--likefg:#c2006a}
+:root[data-mode=dark]{--soft2:#211d27;color-scheme:dark;--bg:#100e14;--card:#18151d;--ink:#cfc8d6;--sub:#8b8496;--line:#2b2632;--soft:#221b26;--band:#09080c;--frame:#6f6879;--rice:#9a93a5;--dot:rgba(255,255,255,.05);--likebg:#3a1429;--likefg:#e58ab8;--acc:#cf3f86;--cy:#3fa9ba;--onband:#d6d0dc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:800;line-height:1.15;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onband);font-weight:700}
+button.danger{background:#b3261e;border-color:#b3261e;color:var(--onband)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--egg);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.muted{color:var(--sub);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:var(--onband);padding-block:14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.top .kick{margin:0 0 2px;font-size:13px;opacity:.85}
+.top h1{font-size:clamp(26px,5vw,40px)}
+.plot{display:flex;gap:8px;align-items:center;flex:1 1 260px;max-width:440px}
+.plot label{font-size:14px;opacity:.85;flex:none}
+.plot select{flex:1;width:auto;background:#fff7ef;color:#2a1c15;border:0}
+.plot button{flex:none;background:transparent;color:var(--onband);border-color:rgba(255,247,239,.4)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+.tabs button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;flex:none;font-weight:700;color:var(--sub)}
+.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+@media(max-width:899px){
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:8;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{padding-inline:4px;gap:0}
+.tabs button{flex:1 1 0;font-size:13px;padding:6px 2px;border-bottom:0;border-top:3px solid transparent}
+.tabs button[aria-current=page]{border-top-color:var(--acc)}
+body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+body.k{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
+}
+</style>
+<header class="top"><div class="wrap">
+<div class="trow"><div><p class="kick">AIチャット・ロールプレイ用</p><h1><span><em>間取り</em>ジェネレーター</span><button class="tip" data-act="tip" data-k="app" aria-label="このツールの説明を見る"></button></h1></div><button id="thm" data-act="theme" aria-label="ダークモードにする"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.800A8.300 8.300 0 0 1 9.200 4.500 8.300 8.300 0 1 0 19.500 14.800z" fill="currentColor"/><path d="M17 3.200l1.100 2.700 2.700 1.100-2.700 1.100L17 10.800l-1.100-2.700L13.200 7l2.700-1.100z" fill="var(--acc)"/></svg></button></div>
+</div></header>
+<nav class="tabs" aria-label="画面切り替え"><div class="wrap">
+<button data-tab="main">間取り</button><button data-tab="saved">保存</button><button data-tab="more">設定</button>
+</div></nav>
+
+<style>
+main{padding-block:20px 48px}
+.bar{display:grid;gap:10px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:14px;color:var(--sub);font-weight:700;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onband);font-weight:700}
+.sel{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--sub)}
+.sel select{width:auto}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.meal,.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.meal>header,.card>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.meal h2{font-size:26px}
+.kc{font-family:"M PLUS Rounded 1c",sans-serif;font-size:28px;font-weight:700;color:var(--acc)}
+.kc small{font-size:14px;margin-left:2px}
+.items{list-style:none;margin:0 0 12px;padding:0}
+.items li{display:flex;gap:6px;align-items:center;border-bottom:1px dashed var(--line);padding-block:4px}
+.it{flex:1;text-align:left;border:0;background:none;padding:6px 4px;display:grid;gap:2px}
+.it:hover{background:var(--soft)}
+.cat{font-size:13px;color:var(--sub)}
+.nm{font-weight:700;line-height:1.45}
+.bds{display:flex;flex-wrap:wrap;gap:4px}
+.bd{font-size:13px;border-radius:999px;padding:1px 9px;background:var(--soft);display:inline-block}
+.bd.like{background:#ffe6a1;color:#5a3d00}
+.bd.warn{background:#ffd8cc;color:#8a2408}
+.lk{flex:none;width:44px;padding:0;border:0;background:none;color:var(--sub);display:grid;place-items:center;opacity:.6}
+.lk.on{color:var(--acc);opacity:1}
+.req{background:var(--soft);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.req label{display:block;font-size:14px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.reqrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.req .muted{margin:6px 0 0;font-size:13px}
+.miss{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:14px}
+.nd{margin-bottom:12px}
+.nd p{margin:0 0 4px;font-size:14px}
+.nag{background:#fff3c7;color:#4a3500;border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.nag p{margin:0;font-weight:700}
+.seg{display:none}
+/* 一覧で見やすい詰めた表示 */
+main{font-size:14px;line-height:1.5}
+.meal{padding:12px 14px}
+.meal h2{font-size:20px}
+.kc{font-size:20px}
+.meal>header{margin-bottom:4px}
+.items{margin-bottom:8px}
+.items li{padding-block:0;gap:2px}
+.it{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 6px;align-items:baseline;padding:4px 2px;min-height:38px}
+.it .cat{font-size:12px;line-height:1.3}
+.it .nm{font-size:14px;font-weight:500;line-height:1.4}
+.it .bds{grid-column:2}
+.bd{font-size:12px;padding:0 7px}
+.lk{width:38px;min-height:38px}
+.lk svg{width:17px;height:17px}
+.req{padding:8px 10px;margin-bottom:6px}
+.req label{font-size:13px;margin-bottom:2px}
+.req input,.add input{min-height:40px}
+.req button,.add button{min-height:40px;padding:6px 12px}
+.add{margin-bottom:8px}
+.pfc{height:10px}
+.pfcl{font-size:13px;margin:4px 0 6px;gap:10px}
+.ev{font-size:14px;margin-bottom:6px;line-height:1.55}
+.nd summary{min-height:36px;font-size:13px}
+.nums dd{font-size:15px}
+.acts button,.bar button,.chip{min-height:40px;padding:6px 12px;font-size:14px}
+.pv{margin:0 0 8px;white-space:pre-wrap;font:13px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;background:var(--soft);border-radius:12px;padding:10px 12px}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vt button{border:0;border-radius:0;min-height:40px}
+.vt button[aria-pressed=true]{background:var(--band);color:var(--onband)}
+
+/* さらに小さめの文字サイズ */
+body{font-size:13px;line-height:1.5}
+main{font-size:13px}
+.top{padding-block:8px}
+.top .kick{font-size:11px}
+.top h1{font-size:20px}
+.plot label{font-size:12px}
+.plot select{min-height:36px;padding:4px 10px}
+.plot button{min-height:36px;padding:4px 10px;font-size:13px}
+.tabs button{font-size:13px;min-height:40px;padding:6px 10px}
+main{padding-block:12px 40px}
+.bar{gap:6px;margin-bottom:10px}
+.lab{font-size:12px}
+.acts button,.bar button,.chip,.mb button,.seg button,.abar button,.sel select{min-height:34px;padding:4px 10px;font-size:13px}
+.sel{font-size:12px}
+.meal{padding:10px 12px;border-radius:16px}
+.meal h2{font-size:16px}
+.kc{font-size:16px}.kc small{font-size:11px}
+.it{grid-template-columns:3.4em minmax(0,1fr);min-height:32px;padding:3px 2px}
+.it .cat{font-size:11px}
+.it .nm{font-size:13px}
+.bd{font-size:11px}
+.lk{width:34px;min-height:32px}
+.lk svg{width:15px;height:15px}
+.req{padding:6px 8px}
+.req label{font-size:11px}
+.req button,.add button{min-height:36px;font-size:13px}
+.req input,.add input{min-height:36px;padding:4px 10px}
+.pfc{height:8px}
+.pfcl{font-size:11px}
+.ev{font-size:13px}
+.nd summary{font-size:12px;min-height:30px}
+.nums dt{font-size:11px}.nums dd{font-size:13px}
+.pv{font-size:12px;line-height:1.55;padding:8px 10px}
+.muted{font-size:12px}
+.card{padding:12px;border-radius:16px}
+.card h3,#mbody h3{font-size:16px}
+.head h2,main>h2{font-size:20px}
+.drow small,.sug small,.opt small{font-size:11px}
+.sug button,.opt{min-height:36px;padding:4px 10px;font-size:13px}
+.vt button{min-height:34px}
+footer{font-size:12px;padding-block:14px 24px}
+@media(max-width:899px){
+.tabs button{font-size:12px;min-height:44px}
+.seg{padding-block:4px}
+.seg button{padding:3px}
+.seg button small{font-size:11px}
+body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+body.k{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.abar:not([hidden]){bottom:calc(49px + env(safe-area-inset-bottom));padding:6px 10px}
+}
+.abar{display:none}
+@media(max-width:899px){
+.dk{display:none!important}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding-block:8px;margin:-8px 0 10px}
+.seg button{display:grid;gap:0;line-height:1.3;padding:6px}
+.seg button small{font-size:13px;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:var(--onband)}
+.seg button[aria-pressed=true] small{color:#f1d9c9}
+.meal:not(.on){display:none}
+.abar:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));padding:8px 12px;background:var(--card);border-top:1px solid var(--line);z-index:7}
+}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}
+.sug{grid-column:1/-1;display:grid;gap:4px}
+.sug button{text-align:left;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;background:var(--soft);border:0}
+.sug small,.opt small{color:var(--sub);font-size:13px}
+.pfc{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line)}
+.sp{background:var(--acc)}.sf{background:var(--egg)}.sc{background:var(--rice)}
+.pfcl{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:6px 0 10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0 0 12px}
+.nums div{background:var(--soft);border-radius:12px;padding:6px 10px}
+.nums dt{font-size:13px;color:var(--sub)}
+.nums dd{margin:0;font-weight:700;font-size:18px}
+.ev{margin:0 0 14px;font-size:15px}
+.acts,.mb{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.head h2,main>h2{font-size:30px;margin-bottom:8px}
+.card h3{font-size:22px}
+.tr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.hit{font-size:14px;margin:8px 0 12px}.hit b{display:block;color:var(--sub)}
+.drow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.drow small{display:block;color:var(--sub);font-size:13px}
+.mini{margin:8px 0;padding-left:1.2em}
+.sv pre{white-space:pre-wrap;font:14px/1.6 "Zen Kaku Gothic New",sans-serif;background:var(--soft);padding:10px;border-radius:12px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--sub)}
+.filebtn{position:relative;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;background:var(--card)}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.backup .card{margin-bottom:14px}.backup .card h3{margin-bottom:10px}
+</style>
+<main class="wrap" id="view"><p class="muted">読み込み中…</p></main>
+<div id="abar" class="abar" hidden></div>
+<div id="ed" role="region" aria-label="部屋の編集" hidden></div>
+
+<style>
+footer{border-top:1px solid var(--line);padding-block:14px 24px;color:var(--sub);font-size:12px}
+footer p{margin:0 0 6px;max-width:70ch}
+.modal{position:fixed;inset:0;background:rgba(20,10,5,.55);display:grid;place-items:end center;z-index:20;padding:12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px;padding:22px 16px 18px;position:relative}
+@media(min-width:700px){.modal{place-items:center}}
+.mbox .x{position:absolute;top:6px;right:6px;border:0;background:none;font-size:24px;width:44px}
+#mbody{display:grid;gap:10px}
+#mbody h3{font-size:16px;padding-right:40px}
+#mbody label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--sub)}
+.list{display:grid;gap:6px}
+.opt{text-align:left;display:grid;gap:2px;background:var(--soft);border:0}
+.opt.on{outline:2px solid var(--acc)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+fieldset{border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0}
+legend{font-size:12px;font-weight:700;color:var(--sub)}
+#mbody .ck{display:flex;flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-weight:400;min-height:44px}
+.ck input{width:22px;min-height:22px;height:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--band);color:var(--onband);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:30;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<footer><div class="wrap">
+<p>ロールプレイや創作で楽しむためのツールです。出てくる家や人は、すべて架空のものです。</p>
+<p>入力したデータはこの端末のブラウザの中にだけ保存され、外部には送信されません。</p>
+<p>個人が作った非公式のツールです。</p>
+<p class="flinks"><button class="fl" data-act="about">このサイトについて</button><button class="fl" data-act="privacy">プライバシーポリシー</button></p>
+<p class="copy"><small>© 2026 AngelSuccubus All Rights Reserved.</small></p>
+</div></footer>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" data-act="mclose" aria-label="閉じる"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div id="mbody"></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<style>
+/* ===== テーマ：ネオン×サイバー×小悪魔 ===== */
+html{background:var(--band)}
+body{background:var(--bg)}
+button{border-radius:3px;border:1.5px solid var(--frame);background:var(--card);font-weight:700}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onband);border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+input,select,textarea{border:1.5px solid var(--frame);border-radius:3px}
+:focus-visible{outline:3px solid var(--cy)}
+.top{background:var(--band);color:var(--onband);border-bottom:3px solid var(--acc);box-shadow:0 3px 0 var(--cy)}
+.top h1{display:flex;align-items:center;gap:6px;color:var(--onband)}
+.top h1 em{font-style:normal;color:var(--acc)}
+.emb{width:40px;height:25px;flex:none}
+.top .kick{color:var(--cy);opacity:1}
+.plot{flex:0 1 auto;max-width:none;gap:6px}
+.plot button{min-height:32px;padding:3px 10px;font-size:12px;font-weight:700;border-radius:3px}
+#plotBtn{max-width:min(60vw,320px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#plotBtn::after{content:" ▾";color:var(--acc)}
+.top .wrap{display:block}
+.trow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#thm{flex:none;min-height:32px;padding:3px 10px;font-size:12px;font-weight:700;border-radius:3px;color:var(--onband);background:transparent;border:1.5px solid rgba(255,255,255,.4)}
+.top .plot{margin-top:8px}
+.ph{display:none!important}
+@media(max-width:899px){.ph{display:inline-flex!important}}
+textarea.pv{display:block;font-size:16px!important;line-height:1.55!important;width:131.58%;transform:scale(.76);transform-origin:0 0;margin:0;resize:none;resize:vertical;min-height:0;color:var(--ink);border-top:0;border-right:0;border-bottom:0}
+.ctx{display:grid;gap:6px;margin-bottom:8px}
+.cline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.cline .lab{width:5.5em;flex:none;margin:0}
+.pctx{min-height:34px;padding:4px 10px;font-size:13px;max-width:calc(100% - 7em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pctx::after{content:" ▾";color:var(--acc)}
+.help{background:var(--soft);border-left:3px solid var(--cy);padding:0 10px;margin-bottom:10px;font-size:13px}
+.help summary{min-height:32px;font-size:12px;color:var(--ink)}
+.help ol{margin:0 0 8px;padding-left:1.4em}
+.help b{color:var(--acc)}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.opts .lab{margin:0}
+.addl{margin:0 0 8px}
+.addl button{min-height:32px;padding:3px 10px;font-size:12px;border-style:dashed}
+.navc{display:grid;gap:4px;text-align:left;min-height:72px;padding:14px 16px}
+.navc b{font-size:15px}
+.navc small{color:var(--sub);font-size:12px;font-weight:400}
+.back{border:0;background:none;color:var(--acc);padding:0;min-height:32px;margin-bottom:6px}
+.pcard{margin-bottom:16px}
+.panel{border:1.5px solid var(--frame);background:var(--card);margin-bottom:10px}
+.prow{display:grid;grid-template-columns:7.4em minmax(0,1fr);align-items:center;gap:8px;padding:6px 10px;border-top:1px dashed var(--line)}
+.prow:first-child{border-top:0}
+.prow .lab{white-space:nowrap;margin:0;font-size:12px}
+.rowc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sg{display:inline-flex;border:1.5px solid var(--frame);border-radius:3px;overflow:hidden;max-width:100%}
+.sg button{border:0;border-radius:0;min-height:30px;padding:3px 10px;font-size:12px;line-height:1.2;background:var(--card);clip-path:none}
+.sg button+button{border-left:1px solid var(--line)}
+.sg button[aria-pressed=true]{background:var(--band);color:var(--onband);box-shadow:inset 0 -3px 0 var(--acc)}
+.panel .chips{gap:6px;align-items:center;align-content:flex-start}
+.panel .chips .chip{height:30px}
+.zsel{font-size:16px;zoom:.78;width:auto;max-width:128%;min-height:38px;padding:4px 10px;font-weight:700}
+.panel .chip,.pctx,.mini{min-height:30px;padding:3px 10px;font-size:12px;line-height:1.2}
+.pctx{max-width:100%}
+.cacts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px}
+.cacts button{min-height:36px;font-size:13px}
+button.dash{border-style:dashed;color:var(--acc)}
+.cfoot{justify-content:flex-end}
+button.txt{border:0;background:none;color:var(--sub);text-decoration:underline;min-height:32px;padding:3px 6px;font-weight:400;font-size:12px}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;width:max-content}
+.toast.act span{white-space:nowrap}
+.toast{text-align:center}
+.tundo{flex:none;white-space:nowrap}
+.tundo{min-height:32px;padding:3px 12px;background:var(--acc);border-color:var(--acc);color:var(--onband);font-size:13px}
+@media(max-width:899px){.toast{bottom:calc(112px + env(safe-area-inset-bottom))}}
+.pfoot{border-top:1px dashed var(--line);padding:6px 10px}
+.pfoot .mini{width:100%}
+.pfcl{font-size:11px!important;flex-wrap:nowrap!important;gap:8px!important;align-items:center}
+.pfcl span{white-space:nowrap}
+@media(max-width:899px){body,body.k{padding-bottom:0!important}footer{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}body.k footer{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.abar:not([hidden]){bottom:calc(46px + env(safe-area-inset-bottom))!important}}
+.pvw{overflow:hidden;margin-bottom:8px}
+body.lock{position:fixed;left:0;right:0;overflow:hidden}
+.mbox{overscroll-behavior:contain}
+.top .tip::before{background:var(--onband);color:#15131c}
+.hr{display:flex;align-items:center;gap:8px}
+.pen{width:32px;height:32px;min-height:32px;padding:0;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:var(--onband);border-radius:3px}
+.pen.on{background:var(--acc);border-color:var(--acc)}
+.edn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;background:var(--likebg);border-left:3px solid var(--acc);padding:6px 8px;margin-bottom:8px;font-size:12px}
+.edn span{flex:1 1 100%}
+.it.st{cursor:default}
+.ev{font-size:12px!important;line-height:1.7!important;color:var(--ink);margin-bottom:4px!important}
+.ndh{margin:0 0 4px!important;font-weight:700;color:var(--sub)}
+.nd summary{list-style:none;gap:6px;font-size:12px!important}
+.nd summary::-webkit-details-marker{display:none}
+.nd summary::after{content:"▾";color:var(--acc);transition:transform .15s}
+.nd[open] summary::after{transform:rotate(180deg)}
+.nd .nums{margin-bottom:8px;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
+.nd .nums div{padding:4px 8px}
+.nd .nums dt{font-size:11px!important}
+.nd .nums dd{font-size:13px!important}
+.nd p{font-size:12px!important}
+:root[data-mode=dark] .sg button[aria-pressed=true],:root[data-mode=dark] .seg button[aria-pressed=true]{background:#2c2533;border-color:#2c2533}
+:root[data-mode=dark] .tip::before{background:var(--sub);color:var(--bg)}
+:root[data-mode=dark] .top .tip::before{background:var(--onband);color:var(--bg)}
+:root[data-mode=dark] .meal h2 .tip::before{background:var(--cy);color:var(--bg)}
+:root[data-mode=dark] input::placeholder,:root[data-mode=dark] textarea::placeholder{color:#5f5869}
+.panel{padding:4px 0}
+.seg{gap:8px}
+.seg button{border-radius:0;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px);border-width:2px}
+.sh{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;background:var(--band);color:var(--onband);font:800 12px/1.2 "M PLUS Rounded 1c",sans-serif;padding:4px 22px 4px 10px;margin:12px 0 8px!important;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.sh::after{content:"";width:22px;height:7px;background:linear-gradient(115deg,transparent 0 12%,var(--acc) 12% 30%,transparent 30% 42%,var(--acc) 42% 60%,transparent 60% 72%,var(--cy) 72% 90%,transparent 90%)}
+.it{grid-template-columns:4.4em minmax(0,1fr)!important;align-items:center!important}
+.it .cat{justify-self:start;font-size:10.5px!important;font-weight:700;line-height:1.5!important;padding:0 6px;border:1px solid var(--frame);color:var(--ink);clip-path:polygon(4px 0,100% 0,100% 100%,0 100%,0 4px)}
+.it .cat.c-m{background:var(--band);border-color:var(--band);color:var(--onband)}
+.it .bds{grid-column:2}
+.items li.lkd{background:linear-gradient(90deg,var(--soft),transparent 70%)}
+.items li.lkd .nm::after{content:" 固定中";font-size:10.5px;color:var(--acc);font-weight:700}
+.ev{background:var(--soft);padding:8px 12px!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.nd .nums div{clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+.pfcl{margin-bottom:0!important}
+.nd .nums{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+.nd .nums div{padding:4px 6px!important}
+.nd .nums dt{font-size:10px!important;white-space:nowrap}
+.req{clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+/* ---- 仕上げ：角カットは「塗り」の要素だけ、線の要素は角を切らない ---- */
+.seg button{clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px);border:0!important;background:var(--soft2);color:var(--sub);min-height:44px!important}
+.seg button small{color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--band)!important;color:var(--onband)!important;box-shadow:inset 0 -3px 0 var(--acc)}
+.it .cat{clip-path:polygon(5px 0,100% 0,100% 100%,0 100%,0 5px);border:0!important;background:var(--soft2);color:var(--sub)!important;width:3.9em;text-align:center;padding:1px 0!important}
+.it .cat.c-m{background:var(--band);color:var(--onband)!important}
+.it{grid-template-columns:4.9em minmax(0,1fr)!important;column-gap:8px!important}
+.it .cat{width:4.6em!important;white-space:nowrap}
+:root[data-mode=dark] .it .cat.c-m{background:#3a3142}
+.req{clip-path:none}
+.sh .tip{margin-left:-2px}
+.sh .tip::before{background:var(--onband)!important;color:var(--band)!important;width:14px;height:14px;font-size:10px}
+.meal{padding:12px 14px!important}
+.meal>header{margin:-12px -14px 12px!important;padding:8px 14px 8px 20px!important}
+.items li{min-height:40px}
+.cacts{margin:10px 0 4px!important}
+.sh{margin:16px 0 8px!important}
+.pfc{height:8px!important}
+.pfcl{margin-top:6px!important}
+.panel .prow{padding:8px 12px}
+.panel .pfoot{padding:8px 12px 10px}
+.lab .tip,.rlab .tip{margin-left:4px}
+.nd p:not(.sh){color:var(--sub);margin:2px 0!important}
+.cfoot{margin-top:6px}
+.req{background:var(--soft2)!important;border-left:0!important;padding:10px 12px!important}
+.req label{color:var(--ink)!important;font-weight:700}
+.req label::before{content:"♡ ";color:var(--acc)}
+.req input{background:var(--card)}
+.modal.full{place-items:stretch;padding:0}
+.modal.full .mbox{width:100%;max-width:680px;margin:0 auto;height:100%;max-height:none;border:0;clip-path:none;background:var(--card);padding:10px 20px 32px}
+.guide{display:grid;gap:10px;font-size:13px;line-height:1.75}
+.guide p{margin:0}
+.gtalk{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:6px}
+.gtalk.r{grid-template-columns:minmax(0,1fr) 96px;margin-top:-18px}
+.gtalk img{width:96px;height:auto;display:block}
+.gbub.r{justify-self:end;text-align:right}
+.gbub.r em{font-style:normal;color:var(--acc)}
+.gbub.l::after{left:-10px!important;bottom:auto!important;top:50%;margin-top:-8px;transform:rotate(135deg)!important}
+.gbub.r::after{left:auto!important;right:-10px;bottom:auto!important;top:50%;margin-top:-8px;transform:rotate(-45deg)!important}
+.gbub{position:relative;justify-self:start;max-width:100%;background:var(--card);border:2px solid var(--frame);border-radius:22px;padding:10px 16px;font-weight:700;font-size:14px}
+.gbub::after{content:"";position:absolute;left:28px;bottom:-11px;width:16px;height:16px;background:var(--card);border-right:2px solid var(--frame);border-bottom:2px solid var(--frame);transform:rotate(45deg)}
+.gt{font-size:22px!important;border:0!important;padding:8px 0 0!important}
+.gt em{font-style:normal;color:var(--acc)}
+.gsteps{list-style:none;counter-reset:g;margin:0;padding:0;display:grid;gap:8px}
+.gsteps li{counter-increment:g;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 10px;background:var(--soft2);padding:10px 12px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.gsteps li::before{content:counter(g);grid-row:span 2;width:28px;height:28px;display:grid;place-items:center;background:var(--acc);color:var(--onband);font:800 14px "M PLUS Rounded 1c",sans-serif;clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+.gsteps b{font-size:14px}
+.gsteps span{color:var(--sub)}
+.glist{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.glist li::marker{color:var(--acc)}
+.guide .mb{margin-top:12px}
+.guide .mb button{width:100%;min-height:48px}
+.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:0;margin:0 -4px 6px;padding:14px 10px 0;background:linear-gradient(135deg,transparent 11.3px,var(--frame) 11.3px 13.6px,transparent 13.6px) top left/30px 30px no-repeat border-box,linear-gradient(160deg,var(--likebg),var(--card) 70%);border:2px solid var(--frame);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);overflow:hidden}
+.hc{position:relative;display:grid;justify-items:center;align-content:end;min-height:250px}
+.hc img{display:block;width:auto;height:190px;position:relative;z-index:1}
+.hc.r img{height:200px}
+.hb{position:relative;z-index:2;margin:0 0 10px!important;background:var(--card);border:2px solid var(--frame);border-radius:16px;padding:8px 12px;font-size:12.5px!important;font-weight:700;line-height:1.45!important;text-align:center}
+.hb::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--card);border-right:2px solid var(--frame);border-bottom:2px solid var(--frame);transform:rotate(45deg)}
+.hb{box-shadow:3px 3px 0 var(--cy)}
+.hb.pk{box-shadow:3px 3px 0 var(--acc)}
+.hb em{font-style:normal;color:var(--acc);font-size:15px}
+.hheart{position:absolute;left:46%;top:58px;width:26px;color:var(--acc);transform:rotate(-12deg)}
+.htitle{grid-column:1/-1;position:relative;z-index:3;margin:-26px -10px 0;background:var(--band);color:var(--onband);padding:8px 14px 10px;display:grid;gap:0;box-shadow:0 -3px 0 var(--acc)}
+.htitle span{font-size:11px;color:var(--cy)}
+.htitle b{font:800 22px/1.15 "M PLUS Rounded 1c",sans-serif}
+.htitle b em{font-style:normal;color:var(--acc)}
+.author{display:grid;gap:6px;background:var(--soft2);padding:10px 12px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.author b{font-size:14px}
+.alinks{display:flex;flex-wrap:wrap;gap:8px}
+.alinks a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1.5px solid var(--frame);color:var(--ink);text-decoration:none;font-weight:700;font-size:12px;background:var(--card)}
+footer a{color:inherit}
+.modal.full .x{position:sticky;top:0;margin:0 -6px 10px auto;z-index:30;width:44px;height:44px;border-radius:50%;background:var(--card);border:1.5px solid var(--frame);display:grid;place-items:center;font-size:20px;box-shadow:2px 2px 0 var(--acc)}
+.guide mark{background:linear-gradient(transparent 58%,rgba(255,45,149,.32) 58%);color:inherit;font-weight:700;padding:0 1px}
+:root[data-mode=dark] .guide mark{background:linear-gradient(transparent 58%,rgba(207,63,134,.45) 58%)}
+.mbox .x{padding:0!important;line-height:0!important;display:grid!important;place-items:center}
+.mbox .x svg{display:block}
+footer .flinks{max-width:none!important;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;margin:16px 0 0!important;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);opacity:.8}
+footer .fl{background:none;border:0;color:inherit;font-size:12px;font-weight:400;text-decoration:none;min-height:36px;padding:4px 2px}
+footer .copy{max-width:none!important;margin:2px 0 0!important;text-align:center;opacity:.8}
+footer .copy small{font-size:11px;letter-spacing:.03em}
+#mlist{height:min(46vh,400px);overflow-y:auto;align-content:start;overscroll-behavior:contain;padding:2px}
+.modal.sheet{padding:0;place-items:end center}
+.modal.sheet .mbox{height:min(90vh,760px);max-height:none;display:flex;flex-direction:column;padding:14px 14px calc(12px + env(safe-area-inset-bottom));overflow:hidden}
+@media(min-width:700px){.modal.sheet{place-items:center;padding:12px}}
+.modal.sheet #mbody{flex:1;min-height:0;display:flex}
+.pk{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.pkh{display:grid;gap:8px;flex:none}
+.pkh h3{display:flex;align-items:baseline;gap:8px}
+.pkh h3 small{font:400 12px "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
+.pk .mfil{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.pk .mfil::-webkit-scrollbar{display:none}
+.pk .mfil .chip{flex:none}
+.pk .mfnote{margin:0!important}
+.pk .mfnote[hidden]{display:none}
+#mlist{flex:1!important;min-height:0;height:auto!important;display:flex!important;flex-direction:column;gap:4px;overflow-y:auto}
+#mlist .opt{flex:none;display:grid;gap:1px;padding:8px 12px!important;min-height:0!important;text-align:left;line-height:1.4}
+#mlist .opt span{font-size:13px;font-weight:700}
+#mlist .opt small{font-size:11px}
+.pkf{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.pkf button{min-height:44px}
+.mnew{display:grid;gap:8px;padding:12px 2px}
+.mnew p{margin:0;font-size:13px;color:var(--sub)}
+.mnew button{min-height:44px}
+.reqbox{display:grid;gap:10px;border:2px dashed var(--acc);padding:12px 14px}
+.reqbox p{margin:0}
+.mreq{display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--band);color:var(--onband);box-shadow:3px 3px 0 var(--acc);text-decoration:none;font-weight:700;font-size:13px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.mreqn{margin:0!important;font-size:11px!important}
+a.navc{text-decoration:none;color:var(--ink)}
+.mfnote{flex:1 1 100%;margin:2px 0 0;font-size:11px!important}
+.mfil{display:flex;flex-wrap:wrap;gap:6px}
+.mfil .chip{min-height:32px;padding:3px 10px;font-size:12px}
+.zsel{min-height:46px!important}
+.tip{width:30px!important;height:30px!important;min-height:30px!important;margin:-3px -2px!important}
+@media(min-width:900px){.pfoot .mini{width:auto!important;padding-inline:24px!important}.pfoot{display:flex;justify-content:flex-end}}
+.meal h2 .tip::before,:root[data-mode=dark] .meal h2 .tip::before{background:var(--onband)!important;color:var(--band)!important}
+.meal h2 .tip,.sh .tip{margin:0 -4px!important}
+.cacts{margin-bottom:22px!important}
+.sh+.pfc{margin-top:12px!important}
+/* ===== 他タブもお弁当画面と同じルールに ===== */
+#view>h2,#view .head h2,#view .backup>h2{display:inline-flex!important;align-items:center;gap:8px;width:max-content;max-width:100%;background:var(--band);color:var(--onband);font-size:16px!important;line-height:1.3;padding:7px 26px 7px 12px;margin:4px 0 12px!important;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#view>h2::after,#view .head h2::after,#view .backup>h2::after{content:"";flex:none;width:22px;height:7px;background:linear-gradient(115deg,transparent 0 12%,var(--acc) 12% 30%,transparent 30% 42%,var(--acc) 42% 60%,transparent 60% 72%,var(--cy) 72% 90%,transparent 90%)}
+#view h2 .tip::before{background:var(--onband)!important;color:var(--band)!important}
+#view .head{align-items:center;margin-bottom:4px}
+#view .head h2{margin-bottom:8px!important}
+#view .head>button{min-height:36px;padding:4px 14px;font-size:13px}
+.card{padding:12px 14px!important;margin-bottom:14px}
+.card>header{background:var(--band);color:var(--onband);margin:-12px -14px 12px!important;padding:8px 14px 8px 22px;align-items:center!important}
+.card>header h3{color:var(--onband);border:0!important;padding:0!important;font-size:15px!important;display:flex;gap:6px;align-items:center}
+.card>header h3::before{content:"♡";color:var(--acc)}
+.card>header .muted{color:#bdb6c8;font-size:11px}
+.card>header .bd.like{background:var(--acc);color:var(--onband)}
+.card .acts{gap:6px;margin-top:10px}
+.card .acts button,.backup .acts button{min-height:36px;padding:4px 12px;font-size:13px}
+.card .acts [data-act=cdel],.card .acts [data-act=svdel],.card .acts [data-act=plotDel],.card [data-act=wipe]{border:0;background:none;color:var(--sub);text-decoration:underline;text-underline-offset:3px;font-weight:400;margin-left:auto;padding:4px 6px}
+.card [data-act=wipe]{margin-left:0;color:#c0392b}
+.grid{gap:0 14px}
+.tr .lab{width:6.5em;flex:none;font-size:12px}
+.hit{background:var(--soft2);padding:8px 10px;font-size:12px!important}
+.hit b{font-size:11px;margin-bottom:2px}
+.mini{list-style:none;padding:0!important;margin:0 0 8px!important}
+.mini li{padding:6px 2px;border-bottom:1px dashed var(--line);font-size:13px}
+.sv details summary{min-height:36px;font-size:12px}
+.sv pre{font-size:12px!important}
+.navc{position:relative;padding-right:36px!important;border:2px solid var(--frame)!important}
+.navc::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-55%);font-size:24px;color:var(--acc);font-weight:700}
+.navc b{font-size:14px!important}
+.back{display:flex!important;align-items:center;font-size:13px;font-weight:700;margin-bottom:4px!important}
+.drow{display:grid!important;grid-template-columns:4.9em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0!important;border-bottom:1px dashed var(--line)!important}
+.drow b{font-size:13px}
+.dtag{justify-self:start;width:4.6em;text-align:center;font-size:10.5px;font-weight:700;padding:1px 0;background:var(--soft2);color:var(--sub);white-space:nowrap;clip-path:polygon(5px 0,100% 0,100% 100%,0 100%,0 5px)}
+.dtag.m{background:var(--band);color:var(--onband)}
+.drow .mb button{min-height:32px;padding:3px 10px;font-size:12px}
+#dq,#dc{min-height:40px}
+.backup>p{font-size:13px}
+#mbody input[type=checkbox]{accent-color:var(--acc)}
+#mbody fieldset{border:0;background:var(--soft2);padding:8px 12px}
+#mbody>.mb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+#mbody>.mb .pri{order:2}
+#mbody>.mb button{min-height:44px}
+#mbody details summary{font-size:12px}
+.bknote{display:grid;gap:8px;background:var(--likebg);border-left:3px solid var(--acc);padding:10px 12px;margin-bottom:14px;font-size:12px}
+.bknote p{margin:0}
+.bknote button{justify-self:start;min-height:32px;padding:3px 12px;font-size:12px}
+.memo{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;background:var(--soft2);padding:8px 10px;margin-bottom:8px;font-size:12px}
+.memo p{margin:0;flex:1 1 60%}
+.memo .txt{margin-left:auto;min-height:24px;padding:0 2px}
+.rowc .mini{padding:4px 12px!important;min-height:34px!important}
+.clist{padding:0!important}
+.crow{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;border-bottom:1px dashed var(--line)}
+.crow:last-of-type{border-bottom:0}
+.cmain{display:grid;gap:2px;text-align:left;border:0;background:none;padding:10px 14px;min-height:56px;font-weight:400}
+.cmain:hover{background:var(--soft2)}
+.cn{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.cn .bd{font-size:10.5px}
+.cl{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl b{display:inline-block;margin-right:6px;color:var(--ink);font-size:11px}
+.csv{display:grid;justify-items:center;gap:0;border:0;background:none;color:var(--sub);font-size:10.5px;font-weight:400;padding:6px 14px;min-height:56px;border-left:1px dashed var(--line)}
+.csv b{font-size:16px;color:var(--acc)}
+.cadd2{padding:10px 14px;border-top:1px dashed var(--line)}
+.clist>.cadd2:first-child{border-top:0}
+.cadd2 button{width:100%;min-height:40px}
+.cempty{padding:14px}
+.cdelm{justify-self:center;color:#c0392b!important;text-decoration:underline;border:0;background:none}
+.sg button{white-space:nowrap;padding:3px 8px!important}
+.prow,.pfoot{grid-template-columns:6.6em minmax(0,1fr)!important}
+.pfoot{display:grid!important;align-items:center;gap:8px}
+.pfoot .lab{white-space:nowrap;font-size:12px}
+.gen2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gen2 button{display:grid;gap:0;justify-items:center;min-height:44px;padding:4px 6px;line-height:1.3}
+.gen2 b{font-size:12.5px}
+.gen2 small{font-size:10.5px;font-weight:400;color:var(--sub)}
+.gen2 [data-act=all]{background:var(--band);border-color:var(--band);color:var(--onband)}
+.gen2 [data-act=all] small{color:#c9c2d3}
+@media(min-width:900px){.pfoot{display:grid!important}.gen2{max-width:420px}}
+.opnote{background:var(--soft2);border-left:3px solid var(--acc);padding:10px 12px;margin:-4px 0 16px;font-size:12px;display:grid;gap:4px}
+.opnote p{margin:0}
+.nochar{font-size:12px;margin-right:4px}
+:root[data-mode=dark] .gen2 [data-act=all]{background:#2c2533;border-color:var(--acc)}
+.tiptx{margin:0;font-size:13px;line-height:1.7}
+.tip{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;margin-left:2px;border:0;background:none;vertical-align:middle;clip-path:none}
+.tip::before{content:"?";display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--frame);color:var(--card);font:800 11px/1 "M PLUS Rounded 1c",sans-serif}
+.meal h2 .tip::before{background:var(--cy);color:#15131c}
+.rlab{display:flex;align-items:center;gap:2px;margin-bottom:2px}
+.rlab label{margin:0!important}
+.lab{display:inline-flex;align-items:center}
+.osel{width:auto;min-height:34px;padding:4px 10px;font-size:13px}
+.chip.cadd{border-style:dashed;color:var(--acc)}
+.pickc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.pickc::after{content:" ▾";color:var(--acc)}
+.cl{max-height:50vh;overflow:auto;padding:2px}
+.ck2{grid-template-columns:20px minmax(0,1fr);align-items:center;column-gap:8px}
+.ck2::before{content:"";width:16px;height:16px;border:2px solid var(--frame);border-radius:2px;grid-row:span 2}
+.ck2.on::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--card)}
+.ck2.on{outline:2px solid var(--acc)}
+.plot button{color:var(--onband);background:transparent;border-color:rgba(255,255,255,.4)}
+.tabs{background:var(--card);border-bottom:2px solid var(--frame)}
+.tabs button{color:var(--sub)}
+.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+.meal,.card,.mbox,.panel{border:2px solid var(--frame);border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);background:linear-gradient(135deg,transparent 9.9px,var(--frame) 9.9px 12px,transparent 12px) top left/26px 26px no-repeat border-box,linear-gradient(-45deg,transparent 9.9px,var(--frame) 9.9px 12px,transparent 12px) bottom right/26px 26px no-repeat border-box,var(--card)}
+.meal>header{background:var(--band);color:var(--onband);margin:-10px -12px 10px;padding:6px 14px 6px 18px;align-items:center}
+.meal h2{color:var(--onband);display:flex;align-items:center;gap:6px}
+.meal h2::before{content:"♡";color:var(--acc)}
+.meal h2::after{content:"";width:28px;height:9px;background:linear-gradient(115deg,transparent 0 12%,var(--acc) 12% 30%,transparent 30% 42%,var(--acc) 42% 60%,transparent 60% 72%,var(--cy) 72% 90%,transparent 90%)}
+.meal>header .kc{color:var(--acc)}
+.regen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
+.regen.one{grid-template-columns:1fr}
+.regen button{display:grid;gap:0;justify-items:center;min-height:48px;padding:5px 8px;line-height:1.3}
+.regen b{font-size:13px}.regen small{font-size:10.5px;font-weight:400;opacity:.8}
+.abar:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)!important;align-items:center}
+.abar .cp{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px!important;font-size:16px!important;font-weight:800;letter-spacing:.04em;width:100%}
+.abar .cpw{display:block;filter:drop-shadow(3px 3px 0 var(--cy))}
+.abar .cpw:has(:disabled){filter:none}
+.abar .cp:disabled{filter:none}
+.abar [data-act=save]{min-height:42px!important;font-size:12.5px!important}
+.pregen{border-top:1px dashed var(--line);padding:10px 12px 12px}
+.rnote{text-align:right;margin:0 0 2px;font-size:11.5px}.rnote .txt{font-size:11.5px}
+.cacts.one{grid-template-columns:1fr}
+.sg button:disabled{opacity:.35;cursor:not-allowed}
+.meal>header.lng{flex-wrap:nowrap}
+.meal>header.lng h2{font-size:16px;white-space:nowrap;min-width:0}
+.meal>header.lng h2::after{display:none}
+.meal>header.lng .hr{flex:none;gap:6px}
+.meal>header .kc small{color:var(--onband)}
+.card h3,#mbody h3{border-left:4px solid var(--acc);padding-left:8px}
+.head h2::before,main>h2::before,.backup>h2::before{content:"♡ ";color:var(--acc)}
+.req{background:var(--soft);border-radius:0;border-left:3px solid var(--cy)}
+.req label{color:var(--acc)}
+.chip{border-radius:3px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onband)}
+.bd{border-radius:3px}
+.bd.like{background:var(--likebg);color:var(--likefg)}
+.bd.like::before{content:"♡ "}
+.bd.warn{background:var(--band);color:var(--cy)}
+.lk.on{color:var(--acc)}
+.sp{background:var(--acc)}.sf{background:var(--cy)}.sc{background:var(--rice)}
+.pfc{border-radius:0;background:var(--line)}
+.nums div{border-radius:0;background:var(--soft)}
+.ev{border-left:3px solid var(--acc);padding-left:8px}
+.pv{background:var(--soft);border-radius:0;border-left:3px solid var(--acc)}
+.it:hover,.opt,.sug button{background:var(--soft)}
+.opt.on{outline:2px solid var(--acc)}
+.seg{background:var(--bg)}
+.seg button[aria-pressed=true],.vt button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:var(--onband);box-shadow:inset 0 -3px 0 var(--acc)}
+.vt{border:1.5px solid var(--frame);border-radius:3px}
+.abar:not([hidden]){background:var(--card);border-top:2px solid var(--frame)}
+.nag{background:var(--likebg);color:var(--ink);border:2px solid var(--acc);border-radius:0}
+.toast{background:var(--band);border:2px solid var(--acc);border-radius:0}
+.modal{background:rgba(21,19,28,.62)}
+.filebtn{border:1.5px solid var(--frame);border-radius:3px;font-weight:700}
+footer{background:var(--band);color:#d9d4e2;border-top:3px solid var(--acc)}
+@media(max-width:899px){
+.tabs{border-top:2px solid var(--frame);border-bottom:0}
+.tabs button[aria-current=page]{border-top-color:var(--acc);color:var(--acc)}
+}
+
+/* ===== ボタンのルール =====
+ 1 pri  ピンク塗り  … その画面でいちばん大事な決定（コピー・保存・決定）
+ 2 sec  黒塗り      … 次に大事な実行（作り直す・入れる）
+ 3 ol   白地＋黒枠  … 補助（お弁当を保存・キャンセル）
+ 4 dash 点線ピンク  … 追加（＋品を追加・＋キャラを追加）
+ 5 txt  下線テキスト … 小さな操作・削除
+ 塗り（pri/dk/danger）は左上と右下を斜めカット、枠線系（ol/dash）は角なしの四角 */
+button.pri,button.sec,button.danger{border:0!important;border-radius:0!important;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)!important;font-weight:800!important;box-shadow:none}
+button.pri{background:var(--acc)!important;color:#fff!important}
+button.sec{background:var(--band)!important;color:#fff!important}
+:root[data-mode=dark] button.sec{background:var(--ink)!important;color:var(--bg)!important}
+:root[data-mode=dark] button.sec small{color:rgba(16,14,20,.7)!important}
+button.danger{background:#d4364a!important;color:#fff!important}
+button.ol{background:var(--card)!important;border:1.5px solid var(--frame)!important;border-radius:0!important;clip-path:none!important;color:var(--ink)!important;font-weight:700!important}
+button.dash{background:transparent!important;border:1.5px dashed var(--acc)!important;border-radius:0!important;clip-path:none!important;color:var(--acc)!important;font-weight:700!important}
+button.txt{border:0!important;background:none!important;clip-path:none!important;color:var(--sub)!important;text-decoration:underline;font-weight:400!important}
+button.pri small,button.sec small{color:rgba(255,255,255,.78)!important}
+button.ol small{color:var(--sub)!important}
+button.pri:disabled,button.sec:disabled,button.ol:disabled{opacity:.4}
+/* 大きさ：L 48px（画面下・作り直す）／M 40px（ふつう）／S 32px（カードの中・小さい操作） */
+.abar button,.regen button{min-height:48px!important}
+button.mini,.card .acts button,.drow .mb button,.bknote button{min-height:32px!important;font-size:12px!important}
+.regen button{display:grid;gap:0;justify-items:center;padding:5px 8px;line-height:1.3}
+
+/* 栄養バランスの上を広く */
+.meal .cacts+p.sh{margin-top:30px!important}
+/* 線のルール：上からピンク3px→水色2px（ヘッダー下・フッター上） */
+.top{border-bottom:3px solid var(--acc)!important;box-shadow:0 2px 0 var(--cy)!important}
+footer{border-top:0!important;box-shadow:none!important;position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:-5px;height:5px;background:linear-gradient(to bottom,var(--acc) 0 3px,var(--cy) 3px 5px);pointer-events:none}
+.htitle{box-shadow:none!important}
+/* 設定パネル：枠線なし・うすい背景 */
+.panel{border:0!important;background:var(--soft2)!important}
+.panel .prow+.prow,.panel .pregen{border-top-color:rgba(21,19,28,.1)!important}
+:root[data-mode=dark] .panel .prow+.prow,:root[data-mode=dark] .panel .pregen{border-top-color:rgba(255,255,255,.08)!important}
+
+/* tips（?）は控えめに：白地ではうすいグレー、濃い帯の上ではうすい白 */
+.tip::before{background:#cdc7d6!important;color:#fff!important}
+.top .tip::before,.meal h2 .tip::before,.sh .tip::before,#view h2 .tip::before,.hd .tip::before{background:rgba(255,255,255,.35)!important;color:var(--band)!important}
+:root[data-mode=dark] .tip::before{background:#4a4453!important;color:var(--ink)!important}
+:root[data-mode=dark] .top .tip::before,:root[data-mode=dark] .meal h2 .tip::before,:root[data-mode=dark] .sh .tip::before,:root[data-mode=dark] #view h2 .tip::before{background:rgba(255,255,255,.25)!important;color:var(--band)!important}
+
+.bsec{padding:4px 0 18px;border-bottom:1px dashed var(--line);margin-bottom:6px}
+.bsec:last-child{border-bottom:0}
+.bsec .sh{margin-top:14px!important}
+
+/* 引っぱったときの上下の余白も黒に（ページ本体は白のまま） */
+html,body{background:var(--band)!important}
+.top{position:relative;z-index:5}
+#view{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax 0 -100vmax);min-height:60vh}
+</style>
+<style>
+/* ===== お弁当の図 ===== */
+.bxw{margin:0 0 12px}
+.bxn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 6px;font-weight:700;font-size:14px}
+.bxn small{font-weight:400;font-size:12px;color:var(--sub)}
+.bx{justify-content:center;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.tier{flex:1 1 100%;display:flex;gap:3px;padding:11px;background:var(--boxp,linear-gradient(transparent,transparent)),var(--boxc);border-radius:20px;min-height:116px;box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.22)}
+.tier .rest{flex:1.35;display:flex;flex-wrap:wrap;gap:3px}
+.tier.r{flex:0 0 136px;height:136px;border-radius:50%;min-height:0}
+.tier.big{flex-basis:148px;height:148px}
+.tier.o{border-radius:40px;padding:14px 16px}
+.tier.m{flex:1 1 40%;min-height:0}
+.tier.half{min-height:76px}
+.tier.leaf{border-radius:6px 36px 6px 36px;padding:13px}
+.bx .cell{flex:var(--w,1) 1 var(--b,30%);min-height:34px;margin:0;border:0;border-radius:7px;clip-path:none;padding:4px 5px;background:var(--k);color:#1d1922;font-size:10.5px;font-weight:700;line-height:1.25;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;word-break:auto-phrase;box-shadow:0 0 0 1px rgba(29,25,34,.12)}
+.bx .cell.big{flex:1;font-size:11.5px}
+.tier.r .cell{border-radius:50%;padding:12px}
+.tier.m .cell{flex-basis:44%}
+.bx .cell.gohan{background:radial-gradient(circle,rgba(29,25,34,.13) 0 1px,transparent 1.4px) 0 0/9px 9px,var(--k)}
+.bxn{font-size:13.5px!important}
+.lids{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin-bottom:4px}
+.lids :is(button,.lb){border:0;background:none;padding:0;min-height:44px;display:grid;gap:3px;justify-items:center;clip-path:none;flex:none}
+.lids small{font-size:10.5px;color:var(--sub);font-weight:400}
+.lids i{font-style:normal;display:block}
+.lid{width:104px;height:72px;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.3),0 3px 0 rgba(29,25,34,.28);display:grid!important;align-items:center;overflow:hidden}
+.lid.sq{width:78px;height:78px;border-radius:5px}.lid.rd{width:80px;height:80px;border-radius:50%}.lid.cy{width:64px;height:84px;border-radius:14px 14px 10px 10px}.lid.ov{border-radius:36px}.lid.lf{border-radius:4px 26px 4px 26px}.lid.bk{border-radius:8px 8px 18px 18px}
+.band{width:100%;height:30px}
+.wr{position:relative;width:78px;height:78px}
+.wb{position:absolute;inset:8px 0 0;border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.3)}
+.wr.clo svg{position:absolute;width:40px;left:19px;top:-6px}
+.wr.kin{width:84px;height:88px}
+.wr.kin .wb{inset:0;border-radius:0;box-shadow:none;clip-path:path("M20 9Q25 3 31 7Q36 2 42 6Q48 2 53 7Q59 3 64 9C65 16 59 21 56 27C73 35 82 52 79 69Q76 85 60 85L24 85Q8 85 5 69C2 52 11 35 28 27C25 21 19 16 20 9Z")}
+.wr.kin svg{position:absolute;inset:0;width:84px;height:88px}
+.it .cat.c-d{font-size:10px}
+.edtx{white-space:pre-wrap;font-size:13px;margin:0 0 12px;background:var(--soft2);padding:10px 12px}
+#dbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.dl{margin:10px 0 6px;font-size:12px;font-weight:700;color:var(--sub)}
+.dch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dch .chip{display:flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px;font-size:12.5px;text-align:left}
+.sw{flex:none;display:block;width:26px;height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(29,25,34,.25)}
+.sw.xl{width:76px;height:46px}
+.dpv{display:flex;align-items:center;gap:10px;font-size:13px}
+:root[data-mode=dark] .bx .cell{filter:brightness(.8) saturate(.9)}
+.side{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.side button{display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 10px;font-size:12px;border:1.5px solid var(--frame);border-radius:0;background:var(--card);text-align:left;line-height:1.3}
+.side small{display:block;font-size:10.5px;color:var(--sub);font-weight:400}
+.side svg{flex:none;color:var(--acc)}
+.ppl{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px}
+.meals.one{grid-template-columns:minmax(0,1fr);max-width:640px}
+.meal .rest .cell{min-width:0}
+@media(min-width:900px){
+.duo{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.duo .panel{position:sticky;top:60px}
+}
+:root[data-mode=dark] .wr,:root[data-mode=dark] .lid{filter:drop-shadow(0 0 .8px rgba(255,255,255,.75))}
+.flk{position:relative;width:40px;height:88px}
+.flc{position:absolute;left:7px;right:7px;top:0;height:20px;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#fff,#d9d5de);box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.35)}
+.flc::after{content:"";position:absolute;left:3px;right:3px;top:12px;border-top:1.5px solid rgba(29,25,34,.25)}
+.flb{position:absolute;inset:19px 0 0;border-radius:10px 10px 8px 8px;box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.35),inset 7px 0 0 -2px rgba(255,255,255,.35)}
+.lids small{line-height:1.35}
+.lids .dk1{max-width:92px}
+.lids small b{display:block;color:var(--ink);font-size:11px}
+.lids{align-items:flex-start}.lids :is(button,.lb){align-content:start}
+.lids :is(button,.lb)>i,.lids :is(button,.lb)>svg{align-self:end}
+.ptb{display:block;width:40px;height:88px}
+.lids :is(button,.lb){grid-template-rows:88px auto}
+:root[data-mode=dark] .flk,:root[data-mode=dark] .ptb{filter:drop-shadow(0 0 .8px rgba(255,255,255,.75))}
+@media(max-width:350px){.top h1{font-size:17px}.panel .sg button{font-size:11px;padding:3px 5px!important}}
+@media(max-width:350px){.top h1{font-size:16px}.gls{grid-template-columns:1fr 1fr!important}}
+.dg{margin:2px 0 4px;font-size:11px;color:var(--sub)}
+.bamboo{background:radial-gradient(ellipse 5px 2px at 30% 40%,rgba(140,98,48,.35) 98%,transparent) 0 0/37px 23px,radial-gradient(ellipse 3px 1.5px at 70% 65%,rgba(140,98,48,.3) 98%,transparent) 0 0/29px 31px,repeating-linear-gradient(94deg,rgba(150,112,58,.2) 0 1px,transparent 1px 7px),linear-gradient(100deg,#ecd9a8,#d9bf86)!important}
+.wood{background:repeating-linear-gradient(1.5deg,rgba(160,104,52,.2) 0 1px,transparent 1px 6px,rgba(160,104,52,.11) 6px 7.5px,transparent 7.5px 13px),linear-gradient(100deg,#efcfa0,#dcb27c)!important}
+.lid.ov .band{width:15px;height:100%;justify-self:center;box-shadow:0 0 0 1px rgba(29,25,34,.22),2px 0 3px rgba(29,25,34,.2)}
+.weave{background:repeating-linear-gradient(90deg,rgba(110,68,28,.28) 0 1.5px,transparent 1.5px 9px),repeating-linear-gradient(0deg,rgba(110,68,28,.22) 0 1.5px,rgba(255,240,210,.25) 1.5px 4px,transparent 4px 7px),linear-gradient(#dcb27a,#c4935a)!important}
+.lid.bk{position:relative;height:58px;overflow:visible;border-radius:6px 6px 20px 20px;align-items:start}
+.lid.bk::before{content:"";position:absolute;left:20px;right:20px;top:-30px;height:34px;border:6px solid #b8854c;border-bottom:0;border-radius:40px 40px 0 0;z-index:-1}
+.lids .lb,.lids button{isolation:isolate}
+.lid.bk .band{height:24px;width:112px;margin:-5px 0 0 -4px;clip-path:path("M4 0H108Q112 0 112 4V14A7 8.5 0 0 1 98 14A7 8.5 0 0 1 84 14A7 8.5 0 0 1 70 14A7 8.5 0 0 1 56 14A7 8.5 0 0 1 42 14A7 8.5 0 0 1 28 14A7 8.5 0 0 1 14 14A7 8.5 0 0 1 0 14V4Q0 0 4 0Z")}
+.lid.bk{filter:drop-shadow(0 0 .7px rgba(29,25,34,.75)) drop-shadow(0 0 .4px rgba(29,25,34,.6))}
+.lid.tp .band{height:15px}
+.bxn>span{word-break:auto-phrase;text-wrap:balance}.nw{white-space:nowrap}
+/* 白い柄でも背景に溶けないように、ふちをはっきり */
+.lid,.wb,.flb{box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.42)}
+.lid{box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.42),0 3px 0 rgba(29,25,34,.28)}
+.flb{box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.42),inset 7px 0 0 -2px rgba(255,255,255,.35)}
+.wr.kin .wb{box-shadow:none}
+.tier{box-shadow:inset 0 0 0 1.5px rgba(29,25,34,.38)}
+.sw{box-shadow:inset 0 0 0 1px rgba(29,25,34,.4)}
+.lids{background:var(--soft2);padding:14px 0 10px;margin-top:8px}
+.lid.tp .band{box-shadow:inset 1.5px 0 0 rgba(29,25,34,.42),inset -1.5px 0 0 rgba(29,25,34,.42)}
+.lid.ov .band{box-shadow:0 0 0 1px rgba(29,25,34,.25),inset 0 1.5px 0 rgba(29,25,34,.42),inset 0 -1.5px 0 rgba(29,25,34,.42)}
+@media(max-width:374px){.lids{gap:10px;zoom:.92}}@media(max-width:340px){.lids{gap:8px;zoom:.78}}
+.wr:is(.bag,.tote){width:84px;height:88px}
+.wr:is(.bag,.tote) .wb{inset:0;border-radius:0;box-shadow:none}
+.wr:is(.bag,.tote) svg{position:absolute;inset:0;width:84px;height:88px}
+.wr.bag .wb{clip-path:path("M11 31H73Q77.500 31 78 36L81 75Q81.500 85 72 85H12Q2.500 85 3 75L6 36Q6.500 31 11 31Z")}
+.wr.tote .wb{clip-path:path("M7 29H77L72.500 79Q72 85 66 85H18Q12 85 11.500 79Z")}
+.wr.clo .wb{border-radius:3px}
+
+/* ===== 使いやすさの調整 ===== */
+.taph{margin:8px 0 6px!important;font-size:11.5px;color:var(--sub);text-align:center}
+.again{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.again button{min-height:42px;padding:4px 6px;font-size:12.5px}
+.panel .prow label{font:inherit}
+.items .it,.items .lk{min-height:42px}
+.items .lk{width:44px}
+.miss{margin:0 0 10px}
+.toast{bottom:auto!important;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-16px)}
+.toast.on{transform:translate(-50%,0)}
+.miss{font-size:12px}.miss button{min-height:36px;padding:3px 10px;font-size:12px}
+
+.lids button:active{transform:scale(.96)}
+.tier.cup{flex:0 1 58%;min-height:0;border-radius:36px;padding:9px}
+.tier.cup .cell{flex:1 1 0;min-height:44px;border-radius:27px;font-size:11.5px;padding:4px 12px}
+.tier.cup small{display:block;font-size:9.5px;font-weight:400;line-height:1.3;opacity:.75}
+
+/* 絵の名前をボタンらしく。えんぴつは絵にかぶせず、名前の横に */
+.lids{gap:10px}
+.lids small{margin-top:5px}
+.lids small u{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.lids button small u{padding:2px 7px 2px 5px;border:1px solid var(--frame);border-radius:99px;background:var(--card);color:var(--ink);font-weight:700}
+.lids button small u::before{content:"";width:10px;height:10px;margin-right:3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1.200-5L16 4.200a2.400 2.400 0 0 1 3.800 3.800L9 18.800z' fill='none' stroke='%23ff2d95' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.lids small b{margin-top:2px}
+.lids .dk1{max-width:96px}
+/* 設定の高さを全部30pxに（プルダウン・選択ボタン・入力欄） */
+.panel .zsel{appearance:none;-webkit-appearance:none;height:38.5px;min-height:0!important;padding:0 32px 0 12px;line-height:1.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23ff2d95' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center/13px no-repeat var(--card)}
+.panel .sg{height:30px;box-sizing:border-box}
+.panel .sg button{min-height:0!important;height:100%;padding:0 8px!important}
+.rqw{height:30px;overflow:visible}
+.rqw .rq{width:125%;height:37.5px;min-height:0!important;padding:0 12px;font-size:16px;transform:scale(.8);transform-origin:0 0}
+.rqw{overflow:hidden}
+.rqw .rq:focus-visible{outline-offset:-3px}
+.panel .zsel{max-width:128%}
+@media(max-width:350px){.panel .sg button{padding:0 4px!important;font-size:11px}.again button{font-size:11.5px;padding:4px 2px}.panel .prow{padding-inline:8px}}
+.rqw{border:1.5px solid var(--frame);border-radius:3px;background:var(--card);box-sizing:border-box}
+.rqw .rq{border:0;height:33.75px;background:none}
+.rqw .rq:focus-visible{outline:0}
+.rqw:focus-within{outline:3px solid var(--cy);outline-offset:0}
+/* 名前〜中身がスクショ1枚に収まる並び */
+.bxw .taph{margin:12px 0 8px}
+.again{margin:0 0 14px}
+.sw.dr{border-radius:50%}
+</style>
+<style>
+/* ===== 絵と文章 ===== */
+.r18{margin:3px 0 0;font-size:11px;line-height:1.3;color:rgba(255,255,255,.75)}
+.plate{background:none;padding:6px;margin:0 0 12px;display:grid;place-items:center}
+.art{display:block;width:100%;max-width:400px;height:auto;max-height:none}
+.plate.sm .art{max-height:210px}
+.ttl{display:block!important;font-size:15px!important;line-height:1.5;margin:0 0 8px!important;text-wrap:balance}
+.txh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.txh .sh{margin:0!important}
+.txh .mini{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:4px 12px!important;flex:none}
+.tp{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0}.tp:active{opacity:.6}.tp:focus-visible>g>rect{stroke:var(--cy);stroke-width:3}
+.hi{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;margin-right:.22em}
+.nmb{display:block;width:100%;min-height:40px;margin:0 0 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmx{background:var(--likebg);border-left:3px solid var(--acc);padding:10px 12px;margin:0 0 12px}
+#mbody .nmx label{display:block;margin-bottom:4px;color:var(--ink)}.nmx p{margin:6px 0 0;font-size:12px;color:var(--sub)}
+.nmi{display:block;margin-top:8px;font-size:16px}.nmh{display:block;margin-top:4px;font-size:11.5px;color:var(--sub);line-height:1.5}
+.nmx b{display:block;margin-bottom:4px;font-size:12px}.nmx .zsel{display:block}
+.mfil[hidden]{display:none!important}
+.pcs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}
+.pcs button{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:3px 13px;border:1.2px solid var(--frame);border-radius:99px;font-size:12.5px}.pcs .sw{width:18px;height:18px;border-radius:50%}
+.lkn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 10px;padding:2px 10px;background:var(--likebg);font-size:12px}
+.lkn b{color:var(--likefg);margin-right:8px}.lkn .txt{flex:none}
+.lkh{margin:0 0 4px}.acts.more{margin:12px 0 0}
+.abar button{word-break:keep-all;line-height:1.3}
+.modal.sheet .mbox{height:auto!important;max-height:min(90vh,760px)!important}
+.modal.sheet #mbody{flex:0 1 auto!important}.modal.sheet .pk{flex:1 1 auto}
+@media(max-width:374px){.top h1 .tip{margin:0!important}.top h1{font-size:15.5px!important;white-space:nowrap}.prow{grid-template-columns:5.6em minmax(0,1fr)!important}.panel .sg button{padding:0 3px!important;font-size:10.5px!important}.panel .prow{padding-inline:8px!important}.lab .tip{width:22px!important;margin-left:0!important}}
+.ttl span{display:inline-block;word-break:auto-phrase}
+.txb{margin:0;padding:10px 12px;background:var(--soft);border-left:3px solid var(--acc);font-size:14px;line-height:1.8;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+.svt{margin:0 0 6px;font-size:13px;line-height:1.7}
+.acts .mini{margin:0!important;padding:4px 14px!important}
+.pkv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
+.pkv{height:128px}.pkv .plate{margin:0}.pkv .art{max-height:108px}.pkv p:only-child{grid-column:1/-1}.pkv p{margin:0;font-weight:700;font-size:13px;line-height:1.5}
+.shot{display:block;width:100%;height:auto;border:1.5px solid var(--frame);-webkit-touch-callout:default}
+.abar:not([hidden]){grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr) minmax(0,1.5fr)!important}
+.abar button{padding:4px 6px!important;font-size:13px!important}
+.dch .sw{flex:none}
+.heroT{grid-template-columns:1fr;padding-top:20px}
+.heroT .talk{grid-column:1/-1;width:100%;box-sizing:border-box;display:grid;gap:20px;padding:4px 8px 56px;position:relative}
+.heroT .hb{margin:0!important;padding:11px 18px;font-size:16px!important;width:fit-content}
+.heroT .hb em{white-space:nowrap;font-size:21px}
+.heroT .hb.l{justify-self:start}.heroT .hb.r{justify-self:end}
+.heroT .hb.l::after{left:30px}.heroT .hb.r::after{left:auto;right:24px}
+.heroT .hheart{display:block!important;height:auto;left:auto;right:52px;top:16px;width:38px}
+.heroT .hheart.b{right:auto;left:44px;top:112px;width:28px;color:var(--cy);transform:rotate(10deg)}
+.heroT .hheart.b{top:auto!important;bottom:62px}
+@media(min-width:900px){.abar:not([hidden]){display:none!important}}
+/* スマホ：ページ全体は動かさず、中身だけをスクロールする（下のメニューが浮くのを防ぐ） */
+@media(max-width:899px){html{height:100%;overflow:hidden!important}body{height:100%;height:100dvh;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}body.lock{position:static!important}body.lock,body:has(>.modal:not([hidden])){overflow:hidden!important}}
+/* ===== 追加ボタンなど ===== */
+button.dash,.adds .dash{border:0!important;background:linear-gradient(90deg,var(--acc) 0 30%,transparent 30% 70%,var(--acc) 70%) 0 0/9px 1px round no-repeat,linear-gradient(90deg,var(--acc) 0 30%,transparent 30% 70%,var(--acc) 70%) 0 100%/9px 1px round no-repeat,linear-gradient(180deg,var(--acc) 0 30%,transparent 30% 70%,var(--acc) 70%) 0 0/1px 9px no-repeat round,linear-gradient(180deg,var(--acc) 0 30%,transparent 30% 70%,var(--acc) 70%) 100% 0/1px 9px no-repeat round!important}
+.adds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.adds .cacts{margin:0!important}.adds .dash{width:100%;min-height:44px;padding:4px 6px}.adds .dash:disabled,.dash:disabled{opacity:.4}
+.dl.own{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line,#ccc)}
+.pre{white-space:pre-wrap;font-size:13px;line-height:1.7}
+.plate.fly{padding:0}
+.plate.sm .art{width:auto;max-width:100%}.plate.sm .art{max-height:300px}
+.tp{outline:0}.tp:focus-visible{outline:3px solid var(--cy);outline-offset:-2px}
+.abar:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)!important}.abar .cp{font-size:16px!important}
+.ci{flex:none;width:28px;height:28px;background:#fff;border-radius:5px}.chip.on .ci{box-shadow:0 0 0 1px #fff}
+.fd{margin:8px 0 12px}#mbody .fd label{display:block;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--sub)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fnote{margin:-6px 0 8px}
+input[type=time]{appearance:none;-webkit-appearance:none;display:block;text-align:left}
+#dbody{padding:2px 3px}
+button.more{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:0;border-top:1px dashed var(--line);border-radius:0;background:none;text-align:left;font-size:12px}
+button.more b{flex:none;font-size:13px}button.more span{flex:1;font-weight:400;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.more::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;border-right:2.5px solid var(--acc);border-bottom:2.5px solid var(--acc);transform:rotate(45deg)}button.more[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
+button.more.lst{margin:16px 0 0;border:1.5px solid var(--frame);border-radius:3px;min-height:48px}
+.hb.pk{display:block}
+.svb{display:block;width:100%;min-height:48px;margin:0 0 12px;font-size:15px}
+.taph.up{margin:0 0 8px!important;font-size:12px;color:var(--ink)}
+@media(max-width:420px){.top h1{font-size:17.5px!important;white-space:nowrap}}@media(max-width:350px){.top h1{font-size:15px!important}}
+</style>
+<style>
+/* ===== 間取りジェネレーター ===== */
+.it.rm{grid-template-columns:minmax(0,1fr)!important;gap:1px!important;padding:8px 2px!important;align-content:center}
+.it.rm .nm{font-size:14px;font-weight:700}.it.rm .nm small{margin-left:8px;font-size:11.5px;font-weight:400;color:var(--sub)}
+.it.rm .ds{font-size:13px;font-weight:400;line-height:1.6;text-wrap:pretty}
+.items{margin-bottom:0!important}.meal .cacts{margin:10px 0 22px!important}.meal .cacts .dash{width:100%;min-height:40px}
+.items li.lkd .ds.q::after{content:" 固定中";font-size:10.5px;color:var(--acc);font-weight:700}
+.hs{margin:4px 0 10px;font-size:15px;font-weight:700;line-height:1.5}.hs small{margin-left:10px;font-size:12.5px;font-weight:400;color:var(--sub)}
+#dbody .list{margin-bottom:6px}#dbody .opt{padding:9px 12px;min-height:44px;font-size:13px;font-weight:400;line-height:1.5;align-content:center}#dbody .opt.on{font-weight:700;outline-offset:-2px}
+.svr{margin:0 0 4px}
+.fig{margin:12px 0 0}.fsec{margin:12px 0 5px!important;font-weight:700;font-size:12px;color:var(--sub)}
+.fp{border:3px solid #15131c;background:#15131c;display:grid;gap:2px}.fr2{display:flex;gap:2px}.fr2.out{gap:6px;margin-top:6px;min-height:52px}
+.fc{position:relative;display:grid;align-content:center;justify-items:center;gap:1px;min-width:0;min-height:0;margin:0;padding:7px 5px;border:0;border-radius:0;color:#15131c;text-align:center;line-height:1.35}
+.fc b{max-width:100%;font-size:12.5px;font-weight:700;overflow-wrap:anywhere;word-break:auto-phrase}.fc span{max-width:100%;font-size:10.5px;font-weight:400;color:#4a4553;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
+.ptab{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:6px}.ptab .sg{display:grid;grid-template-columns:1fr 1fr}.ptab .sg button{min-height:42px;font-size:13px}[data-pane][hidden]{display:none}
+button.hs{display:block;width:100%;min-height:36px;padding:4px 0;border:0;background:none;text-align:left}
+.fadd{display:block;width:100%;min-height:36px;margin:6px 0 0;padding:4px;font-size:12px}.fsec{margin-top:16px!important}
+.fc.sel{z-index:3;touch-action:none;outline:4px solid var(--acc);outline-offset:-4px;cursor:grab}.fc.drg{z-index:9;opacity:.85;pointer-events:none;cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.35)}.fc.ov,.swp .fc:not(.sel):hover{outline:4px dashed var(--acc);outline-offset:-4px}.fig{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.swp .fc.ng{opacity:.3;animation:none!important}.swp .fc:not(.sel){animation:pul 1s infinite alternate}@keyframes pul{to{filter:brightness(.92)}}
+.pl{display:grid;gap:6px}.pr{display:grid;grid-template-columns:minmax(0,1fr) 38px;border:1.5px solid var(--frame);border-radius:3px;background:var(--card);min-height:38px;align-items:center}.pr b{padding:0 10px;font-size:14px}.pr input{min-height:35px;padding:4px 10px;border:0;background:none;font-size:16px;font-weight:700}.pr input::placeholder{font-weight:400;font-size:14px}.pr button{min-height:35px;padding:0;border:0;background:none;color:var(--sub);font-size:18px}
+.pa{display:flex;gap:6px}.pa .dash{flex:1;min-height:36px;padding:4px;font-size:12.5px}.pl small{font-size:11px;color:var(--sub)}.ppl2{align-items:start!important}.ppl2>.lab{min-height:38px}
+.fway{display:grid;place-items:center;min-height:30px;background:#fff;color:#5f5a6b;font-size:11px}.fcols{grid-template-rows:1fr;gap:2px}.fcols .fway span{writing-mode:vertical-rl;letter-spacing:.3em}.fig .fc.dim{background:#3d3848;color:#fff}.fig .fc.dim span{color:#d9d4e2}.fcl{display:flex;flex-direction:column;gap:2px}.fcl .fc{min-height:62px!important}
+.fc::after{content:none;position:absolute;background:#fff;z-index:2}.fc.dt::after,.fc.db::after{content:"";left:50%;width:26px;margin-left:-13px;height:4px}.fc.dt::after{top:-3px}.fc.db::after{bottom:-3px}.fc.dl::after,.fc.dr::after{content:"";top:50%;height:26px;margin-top:-13px;width:4px}.fc.dl::after{left:-3px}.fc.dr::after{right:-3px}
+:root[data-mode=dark] .fway{background:#cfc8d6}
+#ed{position:fixed;left:0;right:0;bottom:calc(46px + env(safe-area-inset-bottom));z-index:7;margin:auto;padding:10px 12px;background:var(--card);border-top:3px solid var(--acc);display:grid;gap:8px}#ed[hidden]{display:none}
+@media(min-width:900px){#ed{bottom:16px;max-width:560px;border:3px solid var(--acc)}}
+.edh{display:flex;align-items:center;gap:8px;min-height:44px}.edh>b{flex:1;font-size:15px;line-height:1.35}.stp{display:flex;align-items:center;border:1.5px solid var(--frame)}.stp button{width:46px;min-height:42px;padding:0;border:0;border-radius:0;font-size:22px;line-height:1;color:var(--acc)}.stp span{min-width:52px;text-align:center;font-weight:700;font-size:14px}
+.edx{flex:none;width:42px;min-height:42px;padding:0;border:0;background:none;display:grid;place-items:center}.edb{display:grid;grid-template-columns:1.35fr 1.1fr 1.1fr .75fr;gap:6px}.edb button{min-height:44px;padding:4px 2px;font-size:12.5px}
+.fc u{display:inline-block;max-width:100%;text-decoration:none}.fc i{position:absolute;top:3px;right:3px;width:13px;height:13px;color:#e0187c}.fc i svg{display:block;width:13px;height:13px}
+.fc.fl{background:#ffe9c9}.fc.fk{background:#ffd3e6}.fc.fw{background:#c9f2fa}.fc.ft{background:#dcefc8}.fc.fb{background:#e3dbfb}.fc.fh{background:#eeeaf2}.fc.fo{border:2px dashed #7fae57;background:#eef8e2}
+.fc:active{filter:brightness(.93)}:root[data-mode=dark] .fc{filter:brightness(.82) saturate(.9)}:root[data-mode=dark] .fp{border-color:#6f6879;background:#6f6879}
+.fc:focus-visible{outline-offset:-3px}
+.again.one{grid-template-columns:1fr}.bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.bh p{margin:0}.bh .txt{flex:none;white-space:nowrap}
+.bh i{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:8px;background:var(--acc);color:#fff;font-style:normal;font-size:15px;vertical-align:2px}
+.bgap{height:26px}.items.nt{border-top:0}.items .it .nm{overflow-wrap:anywhere}.bx2 .it .cat{width:auto!important;min-width:4.6em;padding:1px 6px!important}.bx2 .it{grid-template-columns:auto minmax(0,1fr)!important}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const wrap=s=>s?`~~~\n${s}\n~~~`:'';
+const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.600" fill="var(--acc)"/><path d="M12 2.200v2.600M12 19.200v2.600M2.200 12h2.600M19.200 12h2.600M5.100 5.100l1.800 1.800M17.100 17.100l1.800 1.800M18.900 5.100l-1.800 1.800M6.900 17.100l-1.800 1.800" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.800A8.300 8.300 0 0 1 9.200 4.500 8.300 8.300 0 1 0 19.500 14.800z" fill="currentColor"/><path d="M17 3.200l1.100 2.700 2.700 1.100-2.700 1.100L17 10.800l-1.100-2.700L13.200 7l2.700-1.100z" fill="var(--acc)"/></svg>';
+const MB=matchMedia('(max-width:899px)'),sBox=()=>MB.matches?document.body:document.scrollingElement;
+/* キーボードを閉じたあとに、ページ全体がずれたままになるのを戻す */
+addEventListener('focusout',()=>setTimeout(()=>{if(MB.matches&&window.scrollY)window.scrollTo(0,0)},80));
+const rnd=a=>a[Math.floor(Math.random()*a.length)],has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+/* ---------- 中身のデータ ----------
+   ROOM＝部屋。n＝名前 p＝寝室や個室として数える j＝広さ（帖）の幅 a＝帖数を出さない部屋の広さ（㎡） o＝外（広さに数えない）
+   d＝部屋の中身（置いてある物を2〜3個。小ネタやオチは書かない）。_＝だれでも k＝きれい好き z＝ずぼら s＝仕事人間 w＝ワケあり
+ */
+const ROOM={
+ /* ふつうの家 */
+ gen:{n:'玄関',a:3,d:{_:['小さな靴箱、傘立て','靴箱、全身鏡'],k:['靴箱、そろえたスリッパ'],z:['脱ぎっぱなしの靴、段ボール'],s:['革靴、折りたたみ傘'],w:['鍵が3つついたドア']}},
+ liv:{n:'リビング',j:[10,18],d:{_:['布のソファ、ローテーブル、テレビ','革のソファ、丸いラグ','ソファ、観葉植物、大きな窓'],k:['白いソファ、ガラスのテーブル','ソファ、観葉植物。物が少ない'],z:['服がかかったソファ、散らかったテーブル','座椅子、こたつ、つまれた雑誌'],s:['ソファ、仕事の資料、ノートパソコン'],w:['古いソファ、閉めきったカーテン']}},
+ kit:{n:'キッチン',j:[3,5],a:0,d:{_:['カウンター、二口コンロ、冷蔵庫','食器棚、オーブンレンジ'],k:['みがかれた流し、そろった調味料'],z:['洗い物の残った流し、カップ麺'],s:['電子レンジ、栄養ドリンク'],w:['ほとんど空の冷蔵庫、水']}},
+ din:{n:'ダイニング',j:[5,8],d:{_:['木のテーブル、椅子4脚','丸いテーブル、つり下げの照明'],k:['白いテーブルクロス、花びん'],z:['郵便物がつまれたテーブル'],s:['テーブル、開いたままのパソコン'],w:['長いテーブル、椅子1脚']}},
+ wa:{n:'和室',p:1,j:[4.5,8],d:{_:['畳、ちゃぶ台、座布団','こたつ、障子','畳、床の間、押し入れ'],k:['畳、一輪ざし'],z:['敷きっぱなしの布団'],s:['文机、座布団'],w:['何も置いていない畳の部屋']}},
+ bed:{n:'寝室',p:1,j:[5,8],d:{_:['ダブルベッド、読書灯','シングルベッド、木のたんす','ベッド、サイドテーブル'],k:['整ったベッド、アロマ'],z:['服ののったベッド、目覚まし時計'],s:['ベッド、スーツ掛け'],w:['マットレス1枚、閉めきったカーテン']}},
+ yo:{n:'洋室',p:1,j:[5,8],d:{_:['ベッド、机','棚、小さな机']}},
+ fut:{n:'ふたりの寝室',p:1,j:[6,10],d:{_:['ダブルベッド、おそろいの枕','並んだシングルベッド、読書灯','ダブルベッド、クローゼット'],k:['整ったダブルベッド、白いシーツ'],z:['ダブルベッド、床に落ちた服'],s:['ダブルベッド、すみの仕事机'],w:['ダブルベッド、鍵つきのたんす']}},
+ p1:{n:'',p:1,j:[5,8],d:{_:['ベッド、机、小さな本棚','ベッド、ソファ、テレビ','ベッド、机、クローゼット'],k:['整ったベッド、片づいた机'],z:['服の山、乱れたベッド'],s:['ベッド、大きな机、2台のモニター'],w:['ベッド、鍵つきの引き出し']}},
+ p2:{n:'',p:1,j:[5,8],d:{_:['ベッド、机、小さな本棚','ベッド、ソファ、テレビ','ベッド、机、クローゼット']}},
+ p3:{n:'',p:1,j:[5,8],d:{_:['ベッド、机、小さな本棚','ベッド、ソファ、テレビ','ベッド、机、クローゼット']}},
+ p4:{n:'',p:1,j:[5,8],d:{_:['ベッド、机、小さな本棚','ベッド、ソファ、テレビ','ベッド、机、クローゼット']}},
+ use:{n:'{{user}}の部屋',p:1,j:[5,8],d:{_:['ベッド、机、クローゼット','ベッド、鏡台、本棚','ベッド、丸いラグ、小さなソファ']}},
+ oya:{n:'両親の寝室',p:1,j:[6,8],d:{_:['並んだベッド、鏡台','ダブルベッド、大きなたんす']}},
+ sho:{n:'書斎',p:1,j:[3,6],d:{_:['大きな机、背の高い本棚','木の机、革の椅子'],k:['何も出ていない机、本棚'],z:['本の山、うもれた机'],s:['大きな机、モニター、書類の棚'],w:['机、鍵のかかった棚']}},
+ shu:{n:'趣味の部屋',p:1,j:[4,7],d:{_:['作業台、道具の棚','棚、丸椅子'],k:['作業台、壁にかけた道具'],z:['使いかけの道具の山'],s:['ほとんど空の棚、椅子'],w:['布のかかった棚']}},
+ bat:{n:'お風呂',a:3.5,d:{_:['白い浴槽、鏡','広めの浴槽、小さな窓'],k:['白い浴槽、そろったボトル'],z:['浴槽、空のボトル']}},
+ sen:{n:'洗面所',a:3,d:{_:['洗面台、洗濯機','大きな鏡、タオルの棚'],k:['洗面台、白いタオル'],z:['洗面台、洗濯物のかご']}},
+ toi:{n:'トイレ',a:1.5,d:{_:['洋式トイレ、小さな棚','洋式トイレ、カレンダー']}},
+ clo:{n:'ウォークインクローゼット',a:4,d:{_:['ハンガーラック、引き出し','棚、全身鏡'],k:['色順に並んだ服'],z:['服の山'],s:['スーツ、白いシャツ'],w:['数着の黒い服']}},
+ nan:{n:'納戸',a:4,d:{_:['掃除道具、季節の家電','収納箱、古い家具']}},
+ rok:{n:'屋根裏部屋',j:[3,6],d:{_:['天窓、古い荷物','低い天井、クッション']}},
+ eng:{n:'縁側',a:4,o:1,d:{_:['木の床、座布団','木の床、風鈴']}},
+ niw:{n:'庭',o:1,d:{_:['芝生、花壇','庭木、ベンチ'],k:['手入れされた芝生'],z:['伸びた草、物干し台']}},
+ gar:{n:'ガレージ',o:1,d:{_:['車1台、自転車','車1台、工具の棚'],w:['布のかかった車']}},
+ ber:{n:'ベランダ',o:1,d:{_:['物干しざお、室外機','小さな椅子、鉢植え'],k:['並んだ鉢植え'],z:['干しっぱなしの洗濯物'],s:['椅子、小さなテーブル']}},
+ /* アパート・団地 */
+ ima:{n:'居室',p:1,j:[6,8],d:{_:['シングルベッド、ローテーブル','布団、ちゃぶ台、テレビ'],k:['シングルベッド、折りたたみ机'],z:['敷きっぱなしの布団、服の山'],s:['シングルベッド、仕事机、スーツ掛け'],w:['マットレス1枚、大きなかばん']}},
+ kis:{n:'台所',a:3,d:{_:['一口コンロ、小型の冷蔵庫','二口コンロ、電子レンジ'],k:['一口コンロ、みがかれた流し'],z:['カップ麺、たまった食器'],s:['電気ケトル、電子レンジ'],w:['小型の冷蔵庫、水']}},
+ dk:{n:'ダイニングキッチン',j:[6,8],d:{_:['小さなテーブル、椅子2脚、冷蔵庫','テーブル、食器棚'],k:['テーブル、みがかれた流し'],z:['物ののったテーブル、たまった食器'],s:['テーブル、ノートパソコン'],w:['テーブル、椅子1脚']}},
+ ub:{n:'ユニットバス',a:2.5,d:{_:['浴槽、トイレ、洗面台が一体','小さな浴槽、シャワーカーテン']}},
+ osh:{n:'押し入れ',a:2,d:{_:['布団、収納ケース','扇風機、段ボール']}},
+ kai:{n:'階段の下',o:1,d:{_:['郵便受け、自転車置き場']}},
+ /* タワーマンション・豪邸 */
+ liL:{n:'リビング',j:[22,40],d:{_:['L字のソファ、床までの窓','革のソファ、大きなテーブル','白いソファ、暖炉'],k:['白いソファ、ガラスのテーブル'],z:['服がかかった革のソファ'],s:['革のソファ、仕事用の大きな机'],w:['黒い革のソファ、閉めきったカーテン']}},
+ kiL:{n:'キッチン',j:[6,10],d:{_:['広い調理台、大型の冷蔵庫','大理石の台、オーブン'],k:['何も出ていない大理石の台'],z:['出前の箱、大型の冷蔵庫'],s:['コーヒーマシン、大型の冷蔵庫'],w:['ほとんど空の大型冷蔵庫']}},
+ beL:{n:'主寝室',p:1,j:[12,20],d:{_:['大きなベッド、床までの窓','大きなベッド、一人掛けの椅子'],k:['白いシーツの大きなベッド'],z:['乱れた大きなベッド'],s:['大きなベッド、書類、時計'],w:['大きなベッド、金庫']}},
+ gue:{n:'客室',p:1,j:[8,12],d:{_:['ベッド2台、小さなテーブル','ダブルベッド、専用の洗面台']}},
+ waL:{n:'衣装部屋',a:12,d:{_:['服と靴の棚、全身鏡','ガラスの棚、腕時計、帽子'],k:['色順に並んだ服と靴'],z:['床につまれた服と箱'],s:['並んだスーツ、ネクタイ'],w:['黒い服、鍵つきの箱']}},
+ baL:{n:'浴室',a:12,d:{_:['円い浴槽、大きな窓','大理石の浴槽、シャワー室']}},
+ gym:{n:'トレーニングルーム',j:[8,14],d:{_:['ランニングマシン、ダンベル','鏡張りの壁、ベンチ'],w:['サンドバッグ、マット']}},
+ the:{n:'シアタールーム',j:[10,16],d:{_:['大きなスクリーン、2列のソファ','スクリーン、リクライニングの椅子']}},
+ win:{n:'ワインの部屋',a:6,d:{_:['壁一面のワイン棚、小さなテーブル']}},
+ baT:{n:'テラス',o:1,d:{_:['屋外用のソファ、植木','テーブルセット、夜景']}},
+ lou:{n:'共用ラウンジ',o:1,d:{_:['ソファ席、大きな窓']}},
+ kon:{n:'エントランス',o:1,d:{_:['受付カウンター、オートロック']}},
+ hoL:{n:'玄関ホール',a:20,d:{_:['シャンデリア、大理石の床','吹き抜け、らせん階段']}},
+ poo:{n:'プール',o:1,d:{_:['屋外プール、白いデッキチェア']}},
+ niL:{n:'庭園',o:1,d:{_:['バラのアーチ、噴水','広い芝生、白いベンチ']}},
+ gaL:{n:'ガレージ',o:1,d:{_:['高級車が3台','高級車、バイク']}},
+ emp:{n:'使用人の部屋',p:1,j:[6,8],d:{_:['シングルベッド、制服、呼び鈴']}},
+ /* シェアハウス */
+ siL:{n:'共用リビング',j:[14,22],d:{_:['大きなテーブル、ふぞろいの椅子','大きなソファ、テレビ、掲示板']}},
+ siK:{n:'共用キッチン',j:[5,8],d:{_:['2台の冷蔵庫、当番表','広い流し、名前つきの棚']}},
+ siB:{n:'共用のお風呂',a:5,d:{_:['広めの浴槽、使用中の札']}},
+ siS:{n:'共用の洗面所',a:5,d:{_:['洗面台2つ、洗濯機2台']}},
+ siG:{n:'玄関',a:5,d:{_:['大きな靴箱、名前の札']}},
+ siR:{n:'屋上',o:1,d:{_:['物干し台、ベンチ']}},
+ siN:{n:'となりの住人の部屋',j:[5,7],d:{_:['ベッド、机、カーテン']}},
+ /* 古民家 */
+ dom:{n:'土間',a:14,d:{_:['土の床、かまど','土の床、農具']}},
+ iro:{n:'囲炉裏の間',j:[8,12],d:{_:['囲炉裏、鉄びん、座布団','囲炉裏、太いはり']}},
+ zas:{n:'座敷',p:1,j:[8,12],d:{_:['広い畳、床の間、かけじく','畳、低い机、ふすま']}},
+ dai:{n:'台所',j:[5,8],d:{_:['石の流し、大きな鍋','木の食器棚、古いコンロ']}},
+ but:{n:'仏間',j:[6,8],d:{_:['仏壇、並んだ遺影']}},
+ kur:{n:'蔵',o:1,d:{_:['古い道具、木箱','古い家具、重い扉']}},
+ goe:{n:'五右衛門風呂',o:1,d:{_:['鉄の風呂釜、まき']}},
+ han:{n:'離れ',p:1,j:[6,8],d:{_:['畳の部屋、小さな机']}},
+ hat:{n:'畑',o:1,d:{_:['大根、なす、トマト','野菜の畝、農具']}},
+ ido:{n:'井戸',o:1,d:{_:['古い井戸、手押しポンプ']}},
+ /* 別荘 */
+ viL:{n:'リビング',j:[16,26],d:{_:['まきストーブ、革のソファ','暖炉、揺り椅子、大きな窓'],s:['革のソファ、ノートパソコン']}},
+ viK:{n:'キッチン',j:[4,7],d:{_:['木の調理台、鉄のフライパン','二口コンロ、缶詰の棚']}},
+ viB:{n:'寝室',p:1,j:[7,12],d:{_:['木のベッド、厚い毛布','ダブルベッド、森が見える窓']}},
+ viG:{n:'客室',p:1,j:[6,9],d:{_:['二段ベッド2台','ベッド2台、木のたんす']}},
+ lof:{n:'ロフト',j:[4,7],d:{_:['天窓、布団、クッション']}},
+ dek:{n:'ウッドデッキ',o:1,d:{_:['木のテーブル、バーベキュー台','ハンモック、木の椅子']}},
+ rot:{n:'露天風呂',o:1,d:{_:['石づくりの湯船、木の仕切り']}},
+ sau:{n:'サウナ小屋',o:1,d:{_:['木のベンチ、サウナストーブ']}},
+ mzu:{n:'桟橋',o:1,d:{_:['小さなボート、木の板']}},
+ /* 洋館 */
+ yoH:{n:'玄関ホール',a:30,d:{_:['大階段、シャンデリア','赤いじゅうたん、柱時計']}},
+ yoS:{n:'食堂',j:[18,28],d:{_:['長いテーブル、燭台','長いテーブル、暖炉']}},
+ yoO:{n:'応接間',j:[12,18],d:{_:['深緑のソファ、暖炉','ビロードの椅子、紅茶のセット']}},
+ yoT:{n:'図書室',j:[12,20],d:{_:['天井までの本棚、はしご','本棚、革の椅子、地球儀']}},
+ yoB:{n:'主人の寝室',p:1,j:[12,18],d:{_:['天蓋つきのベッド、重いカーテン','天蓋つきのベッド、暖炉']}},
+ yoG:{n:'客間',p:1,j:[8,12],d:{_:['古いベッド、花柄の壁紙','ベッド、鏡台、燭台']}},
+ yoM:{n:'舞踏室',j:[30,45],d:{_:['みがかれた床、グランドピアノ']}},
+ yoK:{n:'温室',o:1,d:{_:['ガラスの天井、バラ、ラン']}},
+ yoR:{n:'塔の部屋',j:[5,8],d:{_:['小さな窓、椅子1脚']}},
+ yoC:{n:'地下室',a:20,d:{_:['ワインのたる、古い家具','石の壁、鍵のかかった扉']}},
+ yoN:{n:'庭園',o:1,d:{_:['生け垣、噴水','バラ園、東屋']}},
+ /* 廃墟 */
+ haE:{n:'エントランス',a:20,d:{_:['ガラス扉、そろえた靴','古い受付台、靴箱']}},
+ haH:{n:'リビング',j:[16,30],d:{_:['大きなソファ、ローテーブル、間接照明','革のソファ、ラグ、ランプ']}},
+ haK:{n:'キッチン',j:[5,8],d:{_:['みがかれた流し、コンロ、冷蔵庫','大きなテーブル、そろった食器']}},
+ haB:{n:'お風呂',a:6,d:{_:['広い浴槽、新しいシャワー','直した浴槽、白いタオル']}},
+ haS:{n:'物置',a:8,d:{_:['毛布、工具、保存食','掃除道具、木箱']}},
+ haR:{n:'空き部屋',p:1,j:[6,10],d:{_:['ベッド、小さな机']}},
+ haX:{n:'くずれた部屋',j:[6,10],d:{_:['穴のあいた床、がれき']}},
+ haA:{n:'開かずの間',j:[5,8],d:{_:['鍵のかかった扉','板でふさがれた扉']}},
+ haD:{n:'暗い部屋',j:[6,9],d:{_:['閉めきったカーテン、ベッド','小さなランプ、ソファ']}},
+ haF:{n:'非常階段',o:1,d:{_:['鉄の階段、小さな明かり']}},
+ haC:{n:'地下室',a:20,d:{_:['鉄の扉、発電機、棚','配管、工具の棚']}},
+ haO:{n:'屋上',o:1,d:{_:['ベンチ、給水タンク','椅子、物干しざお']}},
+ haN:{n:'中庭',o:1,d:{_:['庭木、ベンチ']}},
+ /* お店つきの家 */
+ sCa:{n:'喫茶店',a:35,sh:1,d:{_:['カウンター席、テーブル席、コーヒー豆']}},
+ sHa:{n:'花屋',a:28,sh:1,d:{_:['切り花、鉢植え、作業台']}},
+ sHo:{n:'古本屋',a:30,sh:1,d:{_:['天井までの本棚、レジ台']}},
+ sBa:{n:'バー',a:30,sh:1,d:{_:['カウンター8席、酒の棚']}},
+ sTe:{n:'定食屋',a:35,sh:1,d:{_:['カウンター席、座敷、手書きの品書き']}},
+ sBi:{n:'美容室',a:32,sh:1,d:{_:['鏡と椅子が2組、シャンプー台']}},
+ sPa:{n:'パン屋',a:30,sh:1,d:{_:['パンの棚、ガラスケース、石窯']}},
+ sUr:{n:'店の裏',a:8,d:{_:['在庫の棚、小さな机']}},
+ sKa:{n:'2階への階段',a:3,d:{_:['急な木の階段']}}
+};
+/* KIND＝建物。sec＝階や場所  pl＝広さごとの [かならず入る部屋, 候補, 候補から入れる数]（secの順） bf＝寝室が入る場所
+   be＝住む人ごとの寝室  sp＝建物の説明  yr＝築年数の幅  m＝廊下などの分  ld＝間取りの言い方 */
+const B1=[['bed']];
+const pick2=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const KIND={
+ ie:{n:'一軒家',sec:['1階','2階','外'],bf:1,be:{1:B1},sp:()=>'2階建て',yr:[3,38],m:1.25,ld:'LDK',
+  pl:{s:[[['liv','kit','wa'],[],0],[[],[],0],[[],[],0]],m:[[['liv','kit','wa'],['gen','bat','din'],1],[[],['ber','sho','shu','clo'],1],[[],['niw','gar','eng'],1]],l:[[['liv','kit','din','wa'],['gen','bat','sen','toi'],1],[['sho'],['ber','nan','shu','clo','rok'],1],[['niw'],['gar','eng'],1]]}},
+ man:{n:'マンション',sec:['室内','外'],bf:0,be:{1:B1},sp:()=>{const a=pick2(5,14);return a+'階建ての'+pick2(2,a)+'階'},yr:[3,35],m:1.15,ld:'LDK',
+  pl:{s:[[['liv','kit'],[],0],[['ber'],[],0]],m:[[['liv','kit'],['bat','clo','sho','wa','gen'],1],[['ber'],[],0]],l:[[['liv','kit','din'],['gen','bat','sen','clo','sho','wa','shu','toi'],2],[['ber'],[],0]]}},
+ apa:{n:'アパート',sec:['室内','外'],bf:0,be:{1:[['ima']]},sp:()=>'2階建ての'+pick2(1,2)+'階',yr:[8,48],m:1.1,ld:'DK',
+  pl:{s:[[['ub'],[],0],[[],['ber'],0]],m:[[['kis','ub'],['gen','osh'],0],[['ber'],[],0]],l:[[['kis','ub'],['sen','gen','osh'],1],[['ber'],['kai'],0]]}},
+ dan:{n:'団地',sec:['室内','外'],bf:0,be:{1:[['bed','wa']]},sp:()=>'5階建ての'+pick2(2,5)+'階',yr:[35,56],m:1.1,ld:'DK',
+  pl:{s:[[['dk'],[],0],[['ber'],[],0]],m:[[['dk'],['bat','osh','gen'],1],[['ber'],['kai'],0]],l:[[['dk','bat'],['osh','gen','sen','toi','nan'],1],[['ber'],['kai'],0]]}},
+ tow:{n:'タワーマンション',sec:['室内','テラス・共用部'],bf:0,be:{1:[['beL']]},sp:()=>{const a=pick2(32,54);return a+'階建ての'+pick2(24,a)+'階'},yr:[2,15],m:1.2,ld:'LDK',
+  pl:{s:[[['liL','kiL'],[],0],[[],['kon','baT','lou'],1]],m:[[['liL','kiL'],['baL','sho','waL','gue','gym','win'],1],[['baT'],['kon','lou'],0]],l:[[['liL','kiL','baL','gue'],['sho','waL','gym','win','the'],1],[['baT'],['kon','lou'],0]]}},
+ goh:{n:'豪邸',sec:['1階','2階','外'],bf:1,be:{1:[['beL']]},sp:()=>'2階建て',yr:[3,30],m:1.5,ld:'',
+  pl:{s:[[['hoL','liL','kiL'],[],0],[[],[],0],[['niL'],[],0]],m:[[['hoL','liL','kiL'],['gue','emp','the','win','gym'],1],[['baL'],['waL','sho','shu'],0],[['niL'],['poo','gaL'],0]],l:[[['hoL','liL','kiL','gue'],['emp','the','win','gym'],1],[['baL','waL'],['sho','shu','baT'],0],[['niL','poo'],['gaL'],0]]}},
+ sha:{n:'シェアハウス',sec:['1階（共用）','2階（個室）','外'],bf:1,nj:1,be:{1:[['p1']]},sp:(z)=>'2階建て、個室'+Math.max({s:4,m:6,l:9}[z],totP()+1),yr:[5,42],m:1.3,ld:'',
+  pl:{s:[[['siL','siK'],[],0],[[],['siN'],0],[[],[],0]],m:[[['siL','siK','siB'],['siG','siS'],0],[[],['siN'],0],[['siR'],['niw'],0]],l:[[['siL','siK','siB'],['siG','siS','shu'],1],[['siN'],['nan'],0],[['siR'],['niw'],0]]}},
+ kom:{n:'古民家',sec:['母屋','外'],bf:0,be:{1:B1},sp:()=>'平屋',yr:[80,140],m:1.4,ld:'',
+  pl:{s:[[['iro','dai'],[],0],[[],[],0]],m:[[['iro','dai'],['dom','zas','eng','but','rok'],1],[[],['kur','goe','ido','hat','niw'],1]],l:[[['iro','dai','dom','eng'],['zas','but','rok','nan'],1],[['kur'],['han','goe','ido','hat','niw'],1]]}},
+ bes:{n:'別荘',sec:['1階','2階','外'],bf:1,be:{1:[['viB']]},sp:()=>rnd(['森の中の2階建て','湖のそばの2階建て','山の上の2階建て']),yr:[3,45],m:1.25,ld:'LDK',
+  pl:{s:[[['viL','viK'],[],0],[[],[],0],[['dek'],[],0]],m:[[['viL','viK'],['bat','sho'],0],[[],['lof'],1],[['dek'],['rot','sau','mzu'],0]],l:[[['viL','viK'],['bat','sho','shu','win'],1],[['lof'],['viG'],0],[['dek','rot'],['sau','mzu'],0]]}},
+ yok:{n:'洋館',sec:['1階','2階','地下','外'],bf:1,be:{1:[['yoB']]},sp:()=>'2階建て、地下あり',yr:[78,130],m:1.6,ld:'',
+  pl:{s:[[['yoH','yoS'],[],0],[[],[],0],[['yoC'],[],0],[[],['yoK','yoN'],0]],m:[[['yoH','yoS'],['yoO','yoT','yoM'],1],[[],['yoR','yoG','sho'],0],[['yoC'],[],0],[[],['yoK','yoN'],1]],l:[[['yoH','yoS','yoT'],['yoO','yoM','emp','bat'],1],[['yoG'],['yoR','sho','nan','rok'],1],[['yoC'],[],0],[['yoK'],['yoN'],0]]}},
+ hai:{n:'廃墟',sec:['1階','2階','地下','外'],bf:1,be:{1:[['haR']]},sp:()=>'2階建て、'+rnd(['元は病院','元はホテル','元は洋館','元は学校','元は工場'])+'、中はきれいに直してある',yr:[35,80],m:1.4,ld:'',
+  pl:{s:[[['haH','haK','haB','haD'],[],0],[['haA','haA'],[],0],[['haC'],[],0],[['haO','haF'],[],0]],m:[[['haH','haK','haB','haD'],['haE','haS','sen','toi'],1],[['haA','haA','haA'],['haR','haS'],0],[['haC'],[],0],[['haO','haF'],[],0]],l:[[['haH','haK','haB','haD','haE'],['haS','sen','toi'],1],[['haA','haA','haA','haA','haR'],['haS'],0],[['haC'],[],0],[['haO','haF','haN'],[],0]]}},
+ mis:{n:'お店つきの家',sec:['1階（お店）','2階（住まい）','外'],bf:1,be:{1:B1},sp:()=>'2階建て',yr:[6,55],m:1.2,ld:'LDK',shop:['sCa','sHa','sHo','sBa','sTe','sBi','sPa'],
+  pl:{s:[[[],['sUr','sKa'],0],[['liv','kit'],[],0],[[],[],0]],m:[[['sUr'],['sKa'],0],[['liv','kit'],['bat','wa','sho'],1],[[],['ber'],0]],l:[[['sUr'],['sKa'],0],[['liv','kit','bat'],['sen','wa','nan','sho'],1],[['ber'],['niw','gar'],0]]}}
+};
+/* ---------- 家のクセ ----------  l＝恋愛展開 f＝面白展開 h＝ちょっとこわい   [文, 必要な部屋] */
+const Q0={
+ l:[['廊下がせまく、すれちがうと肩がぶつかる'],['停電しやすく、懐中電灯が1つしかない'],['合鍵が1本だけ、だれに渡すか決まっていない'],['暖房がきくのは1部屋だけ。寒い日は、みんなそこに集まる'],['玄関のドアが重く、外から開けるには2人いる'],['雨の日は、帰らないほうがいい理由がいくつも出てくる']],
+ f:[['ブレーカーが落ちやすい。レンジとドライヤーの同時使用は禁止'],['1か所だけ床がきしむ。夜中のつまみ食いは、それでばれる'],['インターホンの音が、なぜか犬の鳴き声になっている'],['近所の猫が、自分の家だと思っている'],['掃除機をかけると、必ずだれかから電話が来る'],['ドアの立てつけが悪く、開けるのにコツがいる。初めての人は閉じこめられる']],
+ h:[['だれもいない部屋の電気が、たまについている'],['時計が、決まった時刻に1分だけ止まる'],['数えるたびに、ドアの数が1つちがう'],['夜中の2時ごろ、上から足音がする'],['前に住んでいた人の話を、近所のだれもしたがらない']]
+};
+const QK={
+ ie:{l:[['となりの家の窓が近く、開けると目が合う'],['2階の声は、階段を通って全部1階に聞こえる'],['お風呂の順番は、最後の人が掃除する決まり','bat']],f:[['回覧板を回すと、1時間は帰ってこられない'],['階段が1段だけ高く、住んでいる人もつまずく']],h:[['2階の窓に、だれかが手をついたあとが残る']]},
+ man:{l:[['となりの部屋の人と、なぜか毎朝エレベーターで会う'],['ベランダの仕切りごしに、となりと話ができる','ber'],['オートロックなので、鍵を忘れると中の人だけが頼り']],f:[['上の階の人が、毎晩9時にたいこを練習している'],['宅配ボックスの暗証番号を、だれも覚えていない']],h:[['エレベーターが、押していない階で毎晩止まる']]},
+ apa:{l:[['壁が薄く、となりのくしゃみに「お大事に」と返せる'],['せまいので、どこに座っても手が届く'],['外階段の音で、だれが帰ってきたか分かる']],f:[['大家さんが、煮物を持って急にやって来る'],['洗濯機を回すと、少しずつ歩いて移動する'],['家賃を1日遅れると、大家さんの猫が見に来る']],h:[['空き部屋のはずの上の階から、水の音がする']]},
+ dan:{l:[['エレベーターがなく、重い荷物はだれかが持ってくれる'],['ベランダから呼べば、下の広場まで声が届く','ber']],f:[['同じ形の棟が並び、酔うと必ずとなりの棟に帰る'],['掃除当番の札が、いつのまにか2週続けて回ってくる'],['広場のラジオ体操の声で、毎朝起こされる']],h:[['となりの棟の同じ位置の部屋に、いつも同じ人影が立っている']]},
+ tow:{l:[['エレベーターが長く、2人きりだと間がもたない'],['強風の日は少しゆれる。だれかにつかまりたくなる'],['夜景がきれいで、帰ると言い出しにくい']],f:[['忘れ物を取りに戻るだけで、15分かかる'],['出前の人が、毎回入口で迷っている'],['高すぎて、下で雨が降っているか分からない']],h:[['押していないのに、だれも住んでいない階で止まる']]},
+ goh:{l:[['広すぎて、会いたいときは電話で呼び出す'],['部屋はいくらでもあるのに、なぜかいつも同じ部屋に集まる']],f:[['客が必ず1人は迷子になる。内線で助けを呼べる'],['掃除ロボットが8台いて、よく正面衝突している'],['門の呼び鈴から玄関に着くまでに、アイスがとける']],h:[['図面にない部屋が、1つあるらしい']]},
+ sha:{l:[['個室の壁が薄く、寝言まで聞こえる'],['夜中のキッチンで、いつも同じ人と会う','siK'],['住人どうしの恋愛は禁止。守られているかは不明']],f:[['冷蔵庫のプリンをめぐって、月に1回会議が開かれる','siK'],['あだ名の呼び方が決まるまで、3日は「新人」と呼ばれる'],['罰ゲームの当番表が、いちばん目立つ場所に貼ってある']],h:[['住人の人数を数えると、いつも1人多い']]},
+ kom:{l:[['夜は冷えるので、布団をくっつけて寝ることになる'],['ふすま1枚なので、内緒話ができない'],['虫が出ると、だれかにしがみつく声がする']],f:[['タヌキが、我が家のように通っていく'],['近所の人が、鍵のかかっていない玄関から野菜を置いていく'],['携帯の電波が、庭の1か所でしか入らない']],h:[['柱に背比べの傷がある。1人だけ、名前が消されている'],['夜中に、鈴の音が家のまわりを1周する']]},
+ bes:{l:[['大雨になると道が通れず、一晩帰れなくなる'],['電波が届かず、話すことしかやることがない'],['毛布は多いのに、ストーブは1台だけ']],f:[['着くと、最初に虫退治から始まる'],['去年の忘れ物が、だれの物か分からないまま並んでいる'],['お湯が出るまでに、全員が1回ずつあきらめる']],h:[['来たときには、もう暖炉があたたかい'],['宿泊ノートに、来たはずのない日の日付がある']]},
+ yok:{l:[['廊下が暗いので、手をつないで歩くことになる'],['客は、暗くなる前に帰るか、泊まるかを選ばされる'],['舞踏室では、誘われたら断れない決まり','yoM']],f:[['広すぎて、食事の時間は鐘で知らせる'],['よろいの置物に、だれかが毎日帽子をかぶせている'],['迷った客のために、床に矢印が貼ってある']],h:[['止まった柱時計が、だれかの帰った日だけ鳴る'],['肖像画の人数が、夜だけ1人へる'],['地下室から、ノックの音がする','yoC']]},
+ hai:{l:[['外の明かりがなく、夜は部屋の明かりだけが頼り'],['冷えるので、みんなリビングに集まる'],['広くて迷うので、慣れるまで手を引いて案内される']],f:[['合言葉を言わないと、中に入れてもらえない'],['だれかが拾ってきた看板が、毎週増える'],['肝だめしに来た人を、こっちがおどろかせてしまう']],h:[['使われていないはずの電話が鳴る'],['だれもいない階から、足音がする'],['朝になると、ドアの位置が変わっている']]},
+ mis:{l:[['閉店後の店が、ふたりだけの場所になる'],['常連に、いっしょに住んでいることがばれている','@2'],['忙しい日は、泊まりに来た人も店を手伝わされる']],f:[['「ちょっと留守番」が、3時間になる'],['定休日にも、常連が裏口から入ってくる'],['休みの日も、玄関を開けると「いらっしゃいませ」と言ってしまう']],h:[['閉店後に、入口の鈴だけが鳴る']]}
+};
+const QG=[['l','恋愛展開'],['f','面白展開'],['h','ちょっとこわい']];
+const TYPE={k:'きれい好き',z:'ずぼら',s:'仕事人間',w:'ワケあり'};
+/* 趣味。L＝リビング B＝寝室・自分の部屋 S＝趣味の部屋 K＝キッチン G＝ガレージ V＝ベランダ・庭 O＝書斎。ない場所は、ふつうの家具にする */
+const HOBBY={
+ oto:{n:'音楽',L:['ソファ、スピーカー、CDの棚'],B:['ベッド、ギター、アンプ','ベッド、電子ピアノ'],S:['ギター、アンプ、防音の壁']},
+ gam:{n:'ゲーム',L:['ソファ、テレビ、ゲーム機'],B:['ベッド、ゲーム機、モニター'],S:['大きなモニター、ゲーミングチェア']},
+ man:{n:'漫画・アニメ',L:['ソファ、漫画の棚'],B:['ベッド、漫画の本棚','ベッド、フィギュアの棚'],S:['壁一面の漫画、フィギュアの棚']},
+ hon:{n:'読書',L:['ソファ、本棚、読書灯'],B:['ベッド、本棚、読書灯'],S:['壁一面の本棚、一人掛けの椅子'],O:['机、天井までの本棚']},
+ eig:{n:'映画',L:['ソファ、大きなテレビ、映画の棚'],B:['ベッド、プロジェクター'],S:['スクリーン、ソファ、映画の棚']},
+ ryo:{n:'料理',L:['ソファ、料理の本'],K:['スパイスの棚、鉄のフライパン','そろった鍋、大きな調理台'],V:['ハーブの鉢植え']},
+ cof:{n:'コーヒー・お酒',L:['ソファ、グラスの棚'],K:['コーヒー豆、ミル','グラスの棚、酒のびん'],S:['小さなカウンター、グラスの棚']},
+ eka:{n:'絵・手芸',L:['ソファ、壁の絵'],B:['ベッド、机、画材'],S:['イーゼル、画材の棚','ミシン、布の棚']},
+ mok:{n:'模型・工作',L:['ソファ、模型の棚'],B:['ベッド、作業机、模型'],S:['作業台、工具、作りかけの模型'],G:['車1台、作業台、工具の棚']},
+ cam:{n:'カメラ・旅行',L:['ソファ、壁の写真'],B:['ベッド、カメラ、旅行かばん'],S:['カメラの棚、現像した写真'],O:['机、世界地図、カメラ']},
+ kur:{n:'車・バイク',L:['ソファ、車の雑誌'],B:['ベッド、ヘルメット、革のジャケット'],S:['工具、ミニカーの棚'],G:['バイク、工具の棚','みがかれた車、工具の棚']},
+ und:{n:'運動',L:['ソファ、ヨガマット'],B:['ベッド、ダンベル、スポーツバッグ'],S:['ダンベル、ベンチ、マット'],G:['自転車、サーフボード']},
+ hai:{n:'植物',L:['ソファ、たくさんの観葉植物'],B:['ベッド、窓ぎわの鉢植え'],S:['植物の棚、霧吹き'],V:['鉢植えの棚、じょうろ','花壇、じょうろ']},
+ own:{n:'自分で入力'}
+};
+const HG={L:['liv','liL','viL'],B:['bed','p1','ima','beL','viB'],S:['shu'],K:['kit','kis','kiL','dk','viK','dai'],G:['gar','gaL'],V:['ber','niw'],O:['sho']};
+const hobD=(id,h)=>{const g=Object.keys(HG).find(q=>HG[q].includes(id));if(!g)return [];
+ if(h==='own'){const n=S.hn.trim();return !n?[]:g==='L'?['ソファ、'+n+'のグッズ']:g==='B'?['ベッド、'+n+'のグッズ']:g==='S'?[n+'のグッズ、棚、椅子']:[]}
+ return (HOBBY[h]||{})[g]||[]};
+/* ---------- 物件情報 ----------
+   nr＝賃貸の名前 ns＝売買の名前（ないものは選べない） ld＝広さごとの間取り u＝家賃の倍率 m＝廊下などの分 car＝駅から遠い
+   eq＝設備 ho＝土地つき（lm＝土地の広さの倍率 lp＝土地の値段の倍率） */
+const EQ={apa:['エアコン','室内洗濯機置き場','バス・トイレ別','ガスコンロ','インターネット無料','角部屋','モニターつきインターホン'],man:['オートロック','宅配ボックス','浴室乾燥機','独立洗面台','追いだき風呂','エレベーター','床暖房','角部屋'],
+ tow:['24時間受付','共用ラウンジ','ジム','床暖房','食洗機','宅配ボックス','ゲストルーム'],ie:['駐車場1台','追いだき風呂','カウンターキッチン','床下収納','2階トイレ','エアコン','太陽光パネル'],dan:['エアコン','集会所','広場','自転車置き場','給湯器','物置'],
+ goh:['駐車場3台','屋外プール','ホームシアター','防犯カメラ','床暖房','サウナ'],sha:['家具つき','インターネット無料','共用キッチン','洗濯機2台','掃除サービス','屋上'],kom:['囲炉裏','土間','縁側','蔵','井戸','畑'],
+ bes:['まきストーブ','ウッドデッキ','露天風呂','駐車場2台','管理人つき','サウナ'],yok:['暖炉','温室','地下室','図書室','庭園','大階段'],hai:['地下室','屋上','中庭','非常階段','家具が残っている','水道は修理ずみ','電気は修理ずみ','お風呂は修理ずみ'],mis:['1階店舗','業務用の換気設備','店舗用トイレ','駐車場1台','シャッター','2階に専用玄関']};
+const BK={
+ apa:{nr:'賃貸アパート',ld:{s:['ワンルーム','1K'],m:['1K','1DK'],l:['2K','2DK']},u:.85,m:1.1,kn:[2,4]},
+ man:{nr:'賃貸マンション',ns:'中古マンション',ld:{s:['1K','1DK'],m:['1LDK','2LDK'],l:['3LDK','3LDK','4LDK']},u:1,m:1.13,kn:[5,12]},
+ ie:{nr:'賃貸一軒家',ns:'中古一軒家',ld:{s:['2LDK'],m:['3LDK'],l:['4LDK','5LDK']},u:.85,m:1.25,ho:1,lm:1.3,lp:1},
+ tow:{nr:'賃貸タワーマンション',ns:'中古タワーマンション',ld:{s:['1LDK'],m:['2LDK'],l:['3LDK']},u:1.6,m:1.2,kn:[15,30]},
+ dan:{nr:'賃貸団地',ns:'中古団地',ld:{s:['1DK','2K'],m:['2DK'],l:['3DK','3LDK']},u:.75,m:1.08,kn:[2,5]},
+ sha:{nr:'シェアハウス',ld:{s:['個室'],m:['個室'],l:['個室']},kn:[8,15]},
+ goh:{nr:'貸し豪邸',ns:'売り豪邸',ld:{s:['5LDK'],m:['6LDK'],l:['8LDK']},u:1.5,m:1.7,ho:1,lm:3,lp:1,big:1},
+ kom:{nr:'貸し古民家',ns:'売り古民家',ld:{s:['4K'],m:['5DK'],l:['6DK']},u:.4,m:1.35,ho:1,lm:3,lp:.4,car:1},
+ bes:{nr:'貸し別荘',ns:'売り別荘',ld:{s:['1LDK'],m:['2LDK'],l:['3LDK','4LDK']},u:.9,m:1.3,ho:1,lm:4,lp:.4,car:1},
+ yok:{nr:'貸し洋館',ns:'売り洋館',ld:{s:['5LDK'],m:['6LDK'],l:['8LDK']},u:1.2,m:1.7,ho:1,lm:3,lp:.7,big:1},
+ hai:{nr:'貸し廃墟',ns:'売り廃墟',ld:{s:['4K'],m:['6K'],l:['8K']},u:.15,m:1.6,ho:1,lm:2,lp:.5,car:1},
+ mis:{nr:'貸し店舗つき住宅',ns:'売り店舗つき住宅',ld:{s:['1LDK'],m:['2LDK'],l:['3LDK']},u:1,m:1.25,ho:1,lm:1.1,lp:1.1,ten:1}
+};
+const COND={r:['ペット不可','ペット相談OK','楽器不可','即入居OK','2年契約'],s:['空き家','すぐ引き渡しOK','リフォームずみ','今の状態のまま引き渡し','内見は予約制','ペットOK'],x:['事故物件（告知あり）','家具つき','女性限定','学生限定','保証人なしでOK','日当たりが悪い','線路のそば']};
+/* エリア：家賃（1㎡）、マンションの値段（1㎡・万円）、土地の値段（1㎡・万円） */
+const AREA={c:['都会',3800,120,70],s:['郊外',2200,55,20],l:['地方',1200,30,5]};
+const MAXB=8;
+const rj=(a,b,s=1)=>Math.round((a+Math.random()*(b-a))/s)*s;
+const yen=n=>{const m=Math.floor(n/1e4),r=n%1e4;return (m?m+'万':'')+(r?r.toLocaleString('en-US'):'')+'円'};
+const okuT=v=>{const o=Math.floor(v/1e4),m=Math.round(v%1e4);return (o?o+'億':'')+(m?m.toLocaleString('en-US'):'')+(m?'万円':'円')};
+const BF=[['nm','種類'],['pr','家賃'],['kn','管理費'],['sk','初期費用'],['wk','駅から'],['fl','階数'],['yr','築年数'],['ld','間取り'],['ar','広さ'],['eq','設備'],['co','条件']];
+const bLab=(b,k)=>k==='pr'&&b.t==='s'?'価格':k==='kn'&&BK[b.k].ho&&b.t==='s'?'土地':(BF.find(q=>q[0]===k)||[])[1];
+const dealOf=k=>S.dl==='s'&&!BK[k].ns?'r':S.dl;
+const okb=b=>{const k=has(BK,b.k)?b.k:'man',L=b.lk&&typeof b.lk==='object'?b.lk:{},o={k,t:b.t==='s'&&BK[k].ns?'s':'r'};BF.forEach(([q])=>o[q]=str(b[q],80));o.nm=o.nm||BK[k].nr;
+ o.rm=arr(b.rm).slice(0,12).map(x=>({n:str(x.n,20),v:str(x.v,30)})).filter(x=>x.n);o.lk=BF.concat([['rm']]).reduce((a,[q])=>(a[q]=!!L[q],a),{});return o};
+/* 間取りから部屋を作る */
+function bRooms(ld,k,yr){const B=BK[k],o=[],big=B.big?1.8:k==='tow'?1.4:1;
+ if(k==='sha')return [{n:'個室',j:rj(5,8)}];
+ if(ld==='ワンルーム')return [{n:'洋室',j:rj(6,9)}];
+ const n=parseInt(ld)||1,t=ld.replace(/^\d+/,'');
+ if(t==='LDK')o.push({n:'LDK',j:rj(n>1?11+n:9,n>1?14+n*1.5:12)});else if(t==='DK')o.push({n:'DK',j:rj(n>1?6:5,n>1?8:6)});else o.push({n:'キッチン',j:rj(2,3)});
+ if(big>1)o[0].j=Math.round(o[0].j*big);
+ const w=k==='kom'?n:k==='dan'?Math.ceil(n/2):yr>25&&n>1&&k!=='yok'&&k!=='tow'?1:0;
+ for(let i=0;i<n;i++)o.push({n:i>=n-w?'和室':'洋室',j:Math.round((i?rj(4.5,6,.5):rj(6,8))*(B.big?1.5:1)*2)/2});
+ return o}
+function mkB(k,old){const B=BK[k],t=dealOf(k),A=AREA[S.ae],b={k,t,lk:{}},L=old&&old.k===k&&old.t===t?old.lk:{},K=KIND[k];
+ b.nm=t==='s'?B.ns:B.nr;
+ const y=L.yr&&parseInt(old.yr.replace(/\D/g,''))||pick2(Math.max(2,K.yr[0]),K.yr[1]);b.yr='築'+y+'年';
+ b.ld=L.ld?old.ld:rnd(B.ld[S.sz]);const R=bRooms(b.ld,k,y),n=parseInt(b.ld)||1;
+ b.rm=R.map(x=>({n:x.n,v:x.j+'帖'}));
+ if(B.ten)b.rm.unshift({n:'1階店舗',v:'約'+rj(20,40,5)+'㎡'});
+ if(['man','apa','tow','dan'].includes(k))b.rm.push({n:k==='apa'?'ベランダ':'バルコニー',v:rnd(['南','南東','南西','東','西'])+'向き'});
+ let a=(R.reduce((s,x)=>s+x.j*1.62,0)+(k==='sha'?0:n>1||b.ld.includes('LDK')?11:5))*(B.m||1);if(B.ten)a+=30;a=Math.round(a);
+ if(L.ar)a=parseInt(old.ar.replace(/[^\d]/g,''))||a;b.ar='約'+a+'㎡';
+ b.fl=K.sp(S.sz);
+ const w=B.car?rj(10,40,5):S.ae==='l'?rj(8,25):S.ae==='s'?rj(5,18):rj(2,12);b.wk=B.car||k==='goh'&&S.ae==='l'?'車で'+w+'分':'徒歩'+w+'分';
+ const wf=B.car?1:1-Math.max(-3,w-6)*.012,vr=.94+Math.random()*.12;
+ if(t==='r'){const old_=['kom','yok'].includes(k)?.75:Math.max(.62,1-y*.009);let p=k==='sha'?{c:62,s:44,l:32}[S.ae]*1000*(.85+Math.random()*.3):A[1]*B.u*a*Math.pow(25/Math.max(a,15),.15)*old_*wf*vr;
+  b.pr=yen(Math.max(18,Math.round(p/1000))*1000);b.kn=B.kn?yen(Math.max(2,Math.min(pick2(...B.kn),k==='sha'?99:Math.round(p*.12/1000)))*1000):'';
+  b.sk=k==='sha'?rnd(['保証金3万円','保証金なし']):rnd(['敷金1か月／礼金なし','敷金1か月／礼金1か月','敷金なし／礼金1か月','敷金なし／礼金なし',...(p>2e5?['敷金2か月／礼金1か月']:[])])}
+ else{let p;if(B.ho){const ld=Math.round(a*B.lm*(S.ae==='c'?.8:S.ae==='l'?1.4:1)/5)*5;p=ld*A[3]*B.lp+a*20*Math.max(k==='yok'?.5:.08,1-y/28);b.kn='約'+ld+'㎡'}
+  else{p=a*A[2]*(B.u>1?1.5:B.u)*Math.max(.35,1-y*.016);b.kn=yen(pick2(...(k==='tow'?[35,60]:k==='dan'?[9,16]:[16,30]))*1000)}
+  p=p*wf*vr;b.pr=okuT(p<1000?Math.round(p/10)*10:p<1e4?Math.round(p/10)*10:Math.round(p/100)*100);b.sk=''}
+ b.eq=shuf(EQ[k].filter(x=>!(y>28&&['浴室乾燥機','床暖房','太陽光パネル','宅配ボックス'].includes(x)))).sort((p,q)=>k==='hai'?['地下室','屋上'].includes(q)-['地下室','屋上'].includes(p):0).slice(0,3).join('、');
+ const c=t==='s'?shuf(COND.s.filter(x=>!(k==='hai'&&x==='リフォームずみ')&&x!==(Math.random()<.5?'リフォームずみ':'今の状態のまま引き渡し'))).slice(0,2):[k==='sha'?'1人入居のみ':a<28?'1人向け':'2人入居OK',rnd(COND.r)];b.co=c.join('、');
+ if(old&&old.k===k&&old.t===t)[...BF.map(q=>q[0]),'rm'].forEach(q=>{if(L[q]){b[q]=old[q];b.lk[q]=true}});
+ return okb(b)}
+const bLock=()=>S.b.reduce((n,b)=>n+Object.values(b.lk).filter(Boolean).length,0);
+function rollB(fresh){const o=S.b||[],ks=[];S.b=Array.from({length:S.cn},(_,i)=>{const p=fresh?null:o[i],q=Object.keys(BK).filter(k=>(S.dl==='r'||BK[k].ns)&&!ks.includes(k)&&(!p||k!==p.k)),lk=p&&Object.values(p.lk).some(Boolean),k=S.any?(lk?p.k:rnd(q)):S.r.k;ks.push(k);return mkB(k,p)})}
+const list=s=>s.split('、').map(x=>x.trim()).filter(Boolean);
+const ABC=['A','B','C'];
+function textB(B){const one=B.length<2;return B.map((b,i)=>{const L=[`【${one?'':'物件'+ABC[i]+'：'}${b.nm.trim()}】`],kl=bLab(b,'kn');
+ if(b.pr)L.push(bLab(b,'pr')+'：'+b.pr+(b.kn&&kl!=='土地'?`（管理費 ${b.kn}${b.t==='s'?'／月':''}）`:''));
+ if(b.sk)L.push(b.sk);if(b.wk)L.push('駅から'+b.wk);
+ const f=[b.fl,b.yr,b.ld,b.ar].filter(Boolean);if(f.length)L.push(f.join('／'));
+ if(kl==='土地'&&b.kn)L.push('土地：'+b.kn);
+ if(one){if(b.rm.length)L.push('','■間取り',...b.rm.map(x=>'- '+x.n+(x.v?'：'+x.v:'')));if(b.eq)L.push('','■設備',...list(b.eq).map(x=>'- '+x));if(b.co)L.push('','■条件',...list(b.co).map(x=>'- '+x))}
+ else{if(b.eq)L.push('設備：'+b.eq);if(b.co)L.push('条件：'+b.co)}
+ return L.join('\n')}).join('\n\n')}
+/* 画面 */
+const bRow=(i,k,c,v,lk,j)=>`<li class="${lk?'lkd':''}"><button class="it" data-act="bp" data-i="${i}" data-k="${k}" data-j="${j??''}"><span class="cat">${esc(c)}</span><span class="nm">${esc(v)}</span></button>${j===undefined?`<button class="lk${lk?' on':''}" data-act="blk" data-i="${i}" data-k="${k}" aria-pressed="${!!lk}" aria-label="${esc(c)}を固定">${LOCK(lk)}</button>`:''}</li>`;
+function bCard(b,i){const one=S.b.length<2;return `${one?"":`<div class="hs bh"><p><i>${ABC[i]}</i>${esc(b.nm)}</p><button class="txt" data-act="b1" data-i="${i}">これだけ変える</button></div>`}
+ <ul class="items">${BF.slice(one?0:1,-2).filter(([k])=>b[k]).map(([k])=>bRow(i,k,bLab(b,k),b[k],b.lk[k])).join('')}</ul>
+ ${one?`<p class="sh">間取り</p>${figB(b)}<ul class="items bx2">${b.rm.map((x,j)=>bRow(i,'rm',x.n,x.v,b.lk.rm,j)).join('')}</ul><div class="cacts one"><button class="dash" data-act="bp" data-i="${i}" data-k="rm" data-j="-1"${b.rm.length>=12?' disabled':''}>＋ 部屋を追加</button></div><p class="sh">設備と条件</p>`:''}<ul class="items${one?'':' nt'}">${['eq','co'].map(k=>bRow(i,k,bLab(b,k),b[k]||'なし',b.lk[k])).join('')}</ul>${one?'':'<div class="bgap"></div>'}`}
+/* 書きかえる画面 */
+function openB(i,k,j){const b=S.b[i],sn=ctx&&ctx.k==='b'&&ctx.sn,o=[],l=k==='rm'?'部屋':bLab(b,k),A=AREA[S.ae];
+ if(k==='rm'){const x=b.rm[j];o.push(fld('f1','名前',x?x.n:'','例：洋室',16),fld('f2','広さや向き',x?x.v:'','例：6帖',20));o.push('<p class="dl">候補から選ぶ</p><div class="dch">'+['洋室','和室','LDK','書斎','ロフト','ウォークインクローゼット','納戸','バルコニー','庭','駐車場'].map(v=>chip(v,v,x&&x.n===v)).join('')+'</div>')}
+ else if(k==='eq'||k==='co'){const cur=list(b[k]),c=k==='eq'?[...new Set([...EQ[b.k],...cur])]:[...new Set([...(b.t==='s'?COND.s:['1人向け','2人入居OK',...COND.r]),...COND.x,...cur])];o.push('<p class="dl">選ぶ（いくつでも）</p><div class="dch">'+c.map(v=>chip(v,v,cur.includes(v))).join('')+'</div>',fld('f1','自分で書きかえる',b[k],'例：エアコン、角部屋',70))}
+ else{const c={sk:['敷金なし／礼金なし','敷金1か月／礼金なし','敷金1か月／礼金1か月','敷金2か月／礼金1か月'],wk:['徒歩1分','徒歩5分','徒歩10分','徒歩20分','車で15分'],yr:['新築','築3年','築12年','築25年','築40年'],nm:[BK[b.k].nr,BK[b.k].ns].filter(Boolean)}[k]||[];o.push(fld('f1','自分で入力',b[k],{pr:'例：8万5,000円',ar:'例：約40㎡',ld:'例：2LDK',fl:'例：3階建ての2階'}[k]||'',30));if(c.length)o.push('<p class="dl">候補から選ぶ</p><div class="dch">'+c.map(v=>chip(v,v,b[k]===v)).join('')+'</div>')}
+ openM(`<div class="pk"><div class="pkh"><h3>${l}を${k==='rm'&&j<0?'追加':'変える'}</h3></div><div id="dbody">${o.join('')}</div><div class="pkf">${k==='rm'&&j>=0||!['rm','nm','pr'].includes(k)?'<button class="ol" data-act="del">これを消す</button>':''}<button class="pri" data-act="mclose">決定</button></div></div>`,'sheet');ctx={k:'b',bi:i,bk:k,bj:j,sn,add:k==='rm'&&j<0}}
+function readB(){const {bi,bk,bj}=ctx,b=S.b[bi],v=q=>{const e=$('#'+q);return e?e.value.trim():null},a=v('f1');if(a===null)return;
+ if(bk==='rm'){const d=v('f2'),x=b.rm[bj];if(!a||x&&x.n===a&&x.v===d)return;sn1();if(x){x.n=a;x.v=d}else{b.rm.push({n:a,v:d});ctx.bj=b.rm.length-1}b.lk.rm=true}
+ else if(a!==b[bk]&&(a||bk!=='nm')){sn1();b[bk]=str(a,80);b.lk[bk]=true}}
+function setB(id){const {bk,bi}=ctx,b=S.b[bi],e=$('#f1');if(bk==='eq'||bk==='co'){const c=list(e.value),j=c.indexOf(id);j>=0?c.splice(j,1):c.push(id);e.value=c.join('、')}else e.value=id;
+ const c=bk==='eq'||bk==='co'?list(e.value):[e.value];document.querySelectorAll('#dbody .chip').forEach(q=>{const on=c.includes(q.dataset.id);q.classList.toggle('on',on);q.setAttribute('aria-pressed',on)})}
+function delB(){const {bi,bk,bj}=ctx,b=S.b[bi];sn1();if(bk==='rm')b.rm.splice(bj,1);else b[bk]='';b.lk[bk]=true;ctx.msg='消しました';ctx.k='';closeM()}
+/* ---------- 状態 ---------- */
+const KEY='madori-gen-v2',MAXR=24,MAXQ=6;
+let S,tab='main',hist=[],ctx=null,pend=null,tt,lockY=0;
+const str=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
+const arr=v=>(Array.isArray(v)?v:[]).filter(x=>x&&typeof x==='object');
+const BASE=[['nm','建物'],['fl','階数'],['yr','築年数'],['ld','間取り'],['ar','広さ']];
+/* タイプ：''＝決めない、性格1文字、趣味は h: から始まる */
+const okTy=t=>has(TYPE,t)||typeof t==='string'&&t.startsWith('h:')&&has(HOBBY,t.slice(2))?t:'';
+const tyN=t=>!t?'決めない':t[1]===':'?(t==='h:own'?(S.hn.trim()||'趣味'):HOBBY[t.slice(2)].n):TYPE[t];
+const okr=r=>{const k=has(KIND,r.k)?r.k:'ie',K=KIND[k],L=r.lk&&typeof r.lk==='object'?r.lk:{};
+ return {k,v:Math.abs(parseInt(r.v)||0)%12,ty:okTy(r.ty),nm:str(r.nm,30)||K.n,fl:str(r.fl,40),yr:str(r.yr,20),ld:str(r.ld,20),ar:str(r.ar,20),
+ rm:arr(r.rm).slice(0,MAXR).map(x=>({f:K.sec.includes(x.f)?x.f:x.f==='地下・外'&&K.sec.includes('地下')?(has(ROOM,x.id)&&!ROOM[x.id].o?'地下':'外'):K.sec[0],id:x.id==='cha'?'p1':has(ROOM,x.id)?x.id:'',n:str(x.n,24),j:Math.max(0,Math.min(99,Math.round((+x.j||0)*2)/2)),d:str(x.d,80),lk:!!x.lk})).filter(x=>x.n),
+ qk:arr(r.qk).slice(0,MAXQ).map(x=>({n:str(x.n,80),lk:!!x.lk})).filter(x=>x.n),
+ lk:BASE.reduce((a,[q])=>(a[q]=!!L[q],a),{})}};
+const norS=o=>({v:1,gv:2,sz:['s','m','l'].includes(o.sz)?o.sz:'m',who:Array.isArray(o.ns)&&['0','1','2','3','4'].includes(o.who)?o.who:'1',us:o.pv===2?o.us===true:true,pv:2,ns:[0,1,2,3].map(i=>str(Array.isArray(o.ns)?o.ns[i]:'',10)),ty:okTy(o.ty),hn:str(o.hn,14),md:o.md==='b'?'b':'',dl:o.dl==='s'?'s':'r',ae:has(AREA,o.ae)?o.ae:'s',cn:o.cn===3?3:1,b:Array.isArray(o.b)&&o.b.length?arr(o.b).slice(0,3).map(okb):null,jo:o.jo===true,it:o.it===true,co:o.co!==false,rn:0,qn:[0,2,4].includes(o.qn)?o.qn:0,any:o.any===true,theme:o.theme==='dark'?'dark':'',r:o.r&&typeof o.r==='object'?okr(o.r):null,saved:arr(o.saved).filter(x=>x.r&&typeof x.r==='object'||Array.isArray(x.b)&&arr(x.b).length).slice(0,200).map(x=>Array.isArray(x.b)?{id:uid(),b:arr(x.b).slice(0,3).map(okb)}:{id:uid(),r:okr(x.r)})});
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function commit(){store();render()}
+const HK=['r','sz','who','us','ns','ty','jo','qn','any','it','rn','co','hn','md','dl','ae','cn','b'];
+function snap(){hist.push(JSON.stringify(HK.map(k=>S[k])));if(hist.length>30)hist.shift()}
+function undo(){sel=-1;swp=false;const h=hist.pop();if(!h)return;JSON.parse(h).forEach((v,i)=>S[HK[i]]=v);commit();toast('ひとつ前に戻しました')}
+function toast(m,u){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>`+(u&&hist.length?'<button class="tundo" data-act="undo">戻す</button>':'');el.classList.toggle('act',!!u);el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on','act'),u?5000:2400)}
+async function copy(t,m){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}toast(ok?m||'コピーしました':'コピーできませんでした。文章を長押しして選んでください')}
+
+/* ---------- 選ぶ ---------- */
+const other=(a,cur)=>{const b=a.filter(x=>x!==cur);return rnd(b.length?b:a)};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const totP=()=>+S.who+(S.us?1:0),whoOf=()=>totP()>1?'2':'1';
+/* 住む人の部屋：p1〜p4。名前を入れると「○○の部屋」になる */
+const isP=id=>/^p[1-4]$/.test(id),pName=i=>(S.ns[i-1].trim()||(i===1?'{{char}}':i+'人目'))+'の部屋',rLab=id=>isP(id)?pName(+id[1]):ROOM[id].n;
+/* 住む人のリストにいる人の分だけ、部屋を作る。だれもいないときは、ただの「寝室」 */
+/* 同じ家にいくつも置ける部屋 */
+const REP=['yo','haA'];
+const bedsOf=k=>totP()?[...Array.from({length:+S.who},(_,i)=>'p'+(i+1)),...(S.us?['use']:[])]:rnd(KIND[k].be[1]);
+/* 図とリストを合わせる：部屋を消した人はリストからも消え、足した人はリストに出る */
+function dropP(i){S.ns.splice(i-1,1);S.ns.push('');S.who=String(S.who-1);S.r.rm.forEach(x=>{if(isP(x.id)&&+x.id[1]>i)x.id='p'+(x.id[1]-1)});S.r.rm.forEach(x=>{if(isP(x.id)&&/^([2-4]人目|\{\{char\}\})の部屋$/.test(x.n))x.n=pName(+x.id[1])})}
+function syncP(r){if(r!==S.r)return;S.us=r.rm.some(x=>x.id==='use');for(let i=+S.who;i>0;i--)if(!r.rm.some(x=>x.id==='p'+i))dropP(i);if(r.k==='sha'&&!r.lk.fl)r.fl=KIND.sha.sp(S.sz)}
+/* 保存した間取りを開いたとき：図からリストを作る */
+function readP(r){const P=[1,2,3,4].filter(i=>r.rm.some(x=>x.id==='p'+i));P.forEach((i,n)=>r.rm.forEach(x=>{if(x.id==='p'+i)x.id='p'+(n+1)}));S.who=String(P.length);S.ns=[1,2,3,4].map(i=>{const x=r.rm.find(q=>q.id==='p'+i),n=x?x.n.replace(/の部屋$/,''):'';return /^([2-4]人目|\{\{char\}\})$/.test(n)?'':str(n,10)});S.us=r.rm.some(x=>x.id==='use')}
+function addP(id){const r=S.r;if(id==='use')S.us=true;else{if(+S.who>=4)return;S.who=String(+S.who+1);id='p'+S.who}
+ const b=totP()===1?r.rm.findIndex(x=>!x.lk&&KIND[r.k].be[1].flat().includes(x.id)&&x.id!=='wa'):-1;if(b>=0){r.rm[b]=mkRoom(id,r.rm[b].f,r)}else r.rm.push(mkRoom(id,KIND[r.k].sec[KIND[r.k].bf],r));sync(r)}
+const okD=(s,w)=>s.startsWith('1:')?w==='1':s.startsWith('2:')?w!=='1':true,cln=s=>s.replace(/^[12]:/,'');
+const descs=(id,k)=>{const w=whoOf(k),d=ROOM[id].d,o={};for(const t in d){const a=d[t].filter(s=>okD(s,w)).map(cln);if(a.length)o[t]=a}for(const h in HOBBY){const a=hobD(id,h);if(a.length)o['h:'+h]=a}return o};
+/* 中身：住んでる人のタイプに合うものを出やすくする */
+function pickD(id,r,old){const o=descs(id,r.k),me=(/^p[2-4]$/.test(id)?[]:o[r.ty]||[]).filter(x=>x!==old),all=(o._||[]).filter(x=>x!==old);
+ if(me.length&&(!all.length||(r.ty[1]===':'||Math.random()<.8)))return rnd(me);return all.length?rnd(all):old||''}
+const SZ={s:.0,m:.35,l:.65};
+function mkRoom(id,f,r){const R=ROOM[id];let j=0;if(R.j){const [a,b]=R.j,lo=a+(b-a)*SZ[S.sz],hi=Math.min(b,lo+(b-a)*.4);j=Math.round((lo+Math.random()*(hi-lo))*(b<=8?2:1))/(b<=8?2:1);if(id!=='wa'&&j%1)j=Math.round(j)}
+ if((isP(id)||id==='use')&&['goh','tow','yok'].includes(r.k))j=Math.round(j*1.6);return {f,id,n:rLab(id),j,d:pickD(id,r),lk:false}}
+const ORD=Object.keys(ROOM);
+/* 並び順：階の順、リビング、キッチン、あとは広い順。作ったあとは、動かした順番のまま */
+const GR=x=>!x.id?2:ROOM[x.id].sh?-1:['liL','liv','viL','siL','ima','iro','yoS','hoL','haH'].includes(x.id)?0:['kit','kiL','viK','dk','kis','din','dai','siK','haK'].includes(x.id)?1:2;
+const sortRm=r=>{const s=KIND[r.k].sec;r.rm=r.rm.map((x,i)=>[x,i]).sort((a,b)=>s.indexOf(a[0].f)-s.indexOf(b[0].f)||GR(a[0])-GR(b[0])||roomW(b[0])-roomW(a[0])||a[1]-b[1]).map(x=>x[0])};
+/* 間取りと広さは、のっている部屋から計算する */
+const KITS=['kit','kiL','viK'];
+function calcLd(r){const K=KIND[r.k],p=r.rm.filter(x=>x.id&&ROOM[x.id].p).length,h=q=>r.rm.some(x=>q.includes(x.id));if(!K.ld||!p)return '';
+ if(K.ld==='DK')return h(['dk'])?p+'DK':h(['kis'])?p+'K':p===1?'ワンルーム':p+'K';return p+(h(KITS)?h(['liv','liL','viL'])?'LDK':h(['din'])?'DK':'K':'室')}
+function calcAr(r){const K=KIND[r.k];let a=0;r.rm.forEach(x=>{const R=x.id?ROOM[x.id]:{};if(R.o)return;a+=x.j?x.j*1.62:R.a||0});
+ const h=q=>r.rm.some(x=>q.includes(x.id));if(!h(['bat','ub','baL','siB','goe']))a+=4;if(!h(['toi','ub']))a+=1.5;
+ a*=K.m;if(!a)return '';return '約'+(a<60?Math.round(a):a<300?Math.round(a/5)*5:Math.round(a/10)*10)+'㎡'}
+function sync(r){syncP(r);if(!r.lk.ld)r.ld=calcLd(r);if(!r.lk.ar)r.ar=calcAr(r)}
+const mkYr=k=>{const y=pick2(...KIND[k].yr);return y<=1?'新築':'築'+y+'年'};
+function planOf(r){const K=KIND[r.k],w=whoOf(r.k),P=K.pl[S.sz],out=[],lk=r.rm.filter(x=>x.lk),be=bedsOf(r.k);
+ K.sec.forEach((f,i)=>{let [m,c,n]=P[i];m=m.slice();c=c.slice();const hb=r.ty[1]===':';if(!hb)c=c.filter(id=>id!=='shu');else if(n&&c.includes('shu')&&!lk.some(x=>x.id==='shu')&&hobD('shu',r.ty.slice(2)).length){c=c.filter(id=>id!=='shu');m.push('shu');n--}
+  if(r.k==='apa'&&i===0&&w!=='1')m=['dk',...m.filter(x=>x!=='kis')];
+  if(K.shop&&i===0&&!lk.some(x=>x.id&&ROOM[x.id].sh))m.unshift(rnd(K.shop));
+  if(i===K.bf)m.push(...be);
+  const L=lk.filter(x=>x.f===f),ids=m.map(id=>[id,1]);
+  L.forEach(x=>{const q=ids.findIndex(z=>z[0]===x.id&&x.id);if(q>=0)ids.splice(q,1);else n=Math.max(0,n-1)});
+  shuf(c.filter(id=>!m.includes(id)&&!lk.some(x=>x.id===id))).slice(0,n).forEach(id=>ids.push([id,0]));
+  out.push(...L,...ids.filter(([id])=>REP.includes(id)||!lk.some(x=>x.id===id)).map(([id])=>mkRoom(id,f,r)))});
+ return out.slice(0,MAXR)}
+const qOk=(q,r)=>!q[1]||(q[1]==='@2'?whoOf(r.k)!=='1':r.rm.some(x=>x.id===q[1]));
+/* アパートなど、廊下や2人ぐらしの話が合わない建物では出さない */
+const Q0NO={'廊下がせまく、すれちがうと肩がぶつかる':['tow','goh','yok','apa','bes'],'前に住んでいた人の話を、近所のだれもしたがらない':['tow','sha','goh'],'夜中の2時ごろ、上から足音がする':['kom','tow'],'暖房がきくのは1部屋だけ。寒い日は、みんなそこに集まる':['tow','goh','apa'],'玄関のドアが重く、外から開けるには2人いる':['tow','man','apa','dan','mis','bes'],'停電しやすく、懐中電灯が1つしかない':['tow'],'近所の猫が、自分の家だと思っている':['tow','man','bes'],'ドアの立てつけが悪く、開けるのにコツがいる。初めての人は閉じこめられる':['tow','goh','man'],'ブレーカーが落ちやすい。レンジとドライヤーの同時使用は禁止':['tow','goh','yok'],'数えるたびに、ドアの数が1つちがう':['apa','dan'],'1か所だけ床がきしむ。夜中のつまみ食いは、それでばれる':['tow'],'インターホンの音が、なぜか犬の鳴き声になっている':['tow','kom','yok']};
+const qList=(g,r)=>[...(QK[r.k][g]||[]).filter(q=>qOk(q,r)).map(q=>[q[0],3]),...(r.k==='hai'?[]:Q0[g]).filter(q=>!(Q0NO[q[0]]||[]).includes(r.k)).map(q=>[q[0],1])];
+function pickQ(r,old=[]){const hW=r.ty==='w'||r.k==='yok'?1.2:.35,a=QG.flatMap(([g])=>qList(g,r).filter(q=>!r.qk.some(t=>t.n===q[0])).map(q=>[q[0],q[1]*(g==='h'?hW:1)*(old.includes(q[0])?.05:1)]));
+ let t=Math.random()*a.reduce((s,x)=>s+x[1],0);for(const x of a){t-=x[1];if(t<=0)return x[0]}return a.length?a[a.length-1][0]:null}
+function fillQ(r,old){r.qk=r.qk.filter(x=>x.lk);while(r.qk.length<S.qn){const n=pickQ(r,old);if(!n)break;r.qk.push({n,lk:false})}}
+/* 部屋がなくなったら、その部屋の話をしているクセも入れかえる */
+function fixQ(r){const all=Object.values(QK[r.k]).flat();r.qk=r.qk.filter(x=>{const q=all.find(z=>z[0]===x.n);return x.lk||!q||qOk(q,r)});while(r.qk.length<S.qn&&ctx&&ctx.nq>r.qk.length){const n=pickQ(r);if(!n)break;r.qk.push({n,lk:false})}}
+const nLock=r=>BASE.filter(([k])=>r.lk[k]).length+[...r.rm,...r.qk].filter(x=>x.lk).length;
+function roll(){const o=S.r,r=okr(o),K=KIND[r.k],L=r.lk;
+ r.ty=S.ty;
+ if(!L.nm)r.nm=K.n;if(!L.fl)r.fl=K.sp(S.sz);if(!L.yr)r.yr=mkYr(r.k);
+ r.rm=planOf(r);fitN(r);sortRm(r);r.v=Math.floor(Math.random()*12);sel=-1;swp=false;fillQ(r,o.qk.map(x=>x.n));S.r=r;sync(r)}
+/* 部屋はそのままで、並べ方だけ変える */
+function reLay(){const r=S.r,s=KIND[r.k].sec,k=r.rm.map(x=>x.n+x.f).join(),v=r.v;for(let g=0;g<9;g++){r.rm=s.flatMap(f=>shuf(r.rm.filter(x=>x.f===f)));r.v=Math.floor(Math.random()*12);if(r.rm.map(x=>x.n+x.f).join()!==k)break}sel=-1;swp=false}
+/* 部屋はそのままで、中身だけ変える */
+function rollD(){const r=okr(S.r);r.ty=S.ty;r.rm.forEach(x=>{if(!x.lk&&x.id)x.d=pickD(x.id,r,x.d)});fillQ(r,S.r.qk.map(x=>x.n));S.r=r}
+function setKind(k){S.r=okr({k});roll()}
+/* 建物おまかせ：固定したものがあるときは、建物を変えない */
+function rollAny(){if(S.any&&!nLock(S.r))setKind(other(Object.keys(KIND),S.r.k));else roll()}
+
+/* ---------- 文章 ---------- */
+const facts=r=>(S.jo?[r.fl,r.yr,r.ld,r.ar]:[r.fl,r.ld]).map(x=>x.trim()).filter(Boolean);
+function text(r){const L=[`【${r.nm.trim()}】`],f=facts(r);if(f.length)L.push(f.join('／'));
+ KIND[r.k].sec.forEach(s=>{const a=r.rm.filter(x=>x.f===s);const w=hasCo(a.filter(x=>!isOut(x)).length,S.co)?['廊下']:[];if(a.length)L.push('','■'+s,...a.map(x=>'- '+x.n+(S.it&&x.d?'：'+x.d:'')),...w.map(x=>'- '+x))});
+ if(r.qk.length)L.push('','■この家のクセ',...r.qk.map(x=>'- '+x.n));
+ return L.join('\n')}
+
+/* ---------- 画面 ---------- */
+const LOCK=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 ${on?'8 0v3':'7.600-1.800'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const CPI='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.200"/></svg>';
+const TIPS={
+ kind:['建物','どんな家にするかを選びます。変えると、中身は全部新しくなります。「おまかせ」にすると、作るたびに建物が変わります。固定したものがあるときは、建物はそのままです。'],
+ who:['住む人','ここに並んでいる人の部屋ができます。名前を入れると「○○の部屋」になります。{{user}}のほかに、キャラを4人まで足せます。×で外すと、その人の部屋も消えます。'],
+ sz:['広さ','物件の広さと間取りが変わります。'],
+ rn:['部屋数','リビングやお風呂、和室、庭など、住む人の部屋のほかにどのくらい部屋があるかを選びます。'],
+ it:['家具など','「あり」にすると、部屋に置いてある家具などが、図とコピーされる文章にのります。'],
+ ty:['住人のタイプ','性格か趣味を選ぶと、部屋に置いてある物が変わります。趣味は、選んだものだけが出ます。候補にないときは「自分で入力」を選んでください。「決めない」は、だれの家でも合うふつうの家具になります。'],
+ md:['使いみち','「住んでる家」は、キャラの家と、部屋に置いてある物が出ます。「物件情報」は、部屋探しや内見の場面で使う、家賃や条件つきの空き物件が出ます。'],
+ dl:['賃貸・売買','建物によっては、賃貸しか選べません。'],
+ ae:['エリア','家賃や価格、駅からの時間が変わります。金額は、広さや築年数から計算した、だいたいの目安です。'],
+ cn:['件数','「3件」にすると、短くまとめた物件が3つ出ます。どれにするか話し合う場面に使えます。建物を「おまかせ」にすると、ちがう種類の建物が並びます。'],
+ bres:['書きかえと固定','タップすると、そこだけ書きかえられます。変えたところは固定されて、もう一度作っても変わりません。変えずに固定したいときは、鍵マークを押してください。'],
+ co:['廊下','「あり」にすると、室内が3部屋以上ある階に廊下が通り、どの部屋にも廊下から入れる形になります。'],
+ jo:['築年数と㎡','「あり」にすると、築年数と広さ（㎡）が、画面とコピーされる文章の両方にのります。'],
+ qn:['この家のクセ','「停電しやすい」「合鍵が1本しかない」など、会話のきっかけになる家の特徴です。いくつのせるかを選べます。'],
+ res:['間取りの作り方','図の部屋を押すと、下に編集バーが出ます。広さの＋と−で箱の大きさが変わり、「部屋を変える」でほかの部屋にできます。選んだ部屋を指で引っぱって、ほかの部屋の上で放すと、場所が入れかわります。変えた部屋は固定されて、もう一度作っても残ります。'],
+ saved:['保存した間取り','「間取りを保存」を押したものがここに残ります。「開く」で元の画面に戻して、続きから変えられます。']
+};
+const TIP=k=>`<button class="tip" data-act="tip" data-k="${k}" aria-label="${TIPS[k][0]}の説明を見る"></button>`;
+const seg=(act,cur,a)=>`<div class="sg" role="group">${a.map(([v,l,x])=>`<button data-act="${act}" data-id="${v}" aria-pressed="${String(cur)===String(v)}"${x?' disabled':''}>${l}</button>`).join('')}</div>`;
+const lkB=(k,i,lk,n)=>`<button class="lk${lk?' on':''}" data-act="lock" data-k="${k}" data-i="${i}" aria-pressed="${!!lk}" aria-label="${esc(n)}を固定">${LOCK(lk)}</button>`;
+const qRow=(x,i)=>`<li class="${x.lk?'lkd':''}"><button class="it rm" data-act="pick" data-k="qk" data-i="${i}"><span class="ds q">${esc(x.n)}</span></button>${lkB('qk',i,x.lk,'このクセ')}</li>`;
+let det=false;
+const mdRow=()=>`<div class="prow"><span class="lab">使いみち${TIP('md')}</span><div>${seg('md',S.md||'h',[['h','住んでる家'],['b','物件情報']])}</div></div>`;
+const kindSel=()=>`<select id="kind" class="zsel" aria-label="建物を選ぶ"><option value="any"${S.any?' selected':''}>おまかせ</option>${Object.keys(KIND).map(k=>`<option value="${k}"${!S.any&&k===S.r.k?' selected':''}>${KIND[k].n}</option>`).join('')}</select>`;
+function mainB(){const nl=bLock(),nos=!S.any&&!BK[S.r.k].ns;return `<div class="duo"><section class="panel">
+  ${mdRow()}
+  <div class="prow"><span class="lab">建物${TIP('kind')}</span><div>${kindSel()}</div></div>
+  <div class="prow"><span class="lab">契約${TIP('dl')}</span><div>${seg('dl',nos?'r':S.dl,[['r','賃貸'],['s','売買',nos]])}</div></div>
+  <div class="prow"><span class="lab">エリア${TIP('ae')}</span><div>${seg('ae',S.ae,Object.keys(AREA).map(k=>[k,AREA[k][0]]))}</div></div>
+  <div class="prow"><span class="lab">広さ${TIP('sz')}</span><div>${seg('sz',S.sz,[['s','せまめ'],['m','ふつう'],['l','広め']])}</div></div>
+  <div class="prow"><span class="lab">件数${TIP('cn')}</span><div>${seg('cn',S.cn,[[1,'1件'],[3,'3件']])}</div></div>
+  <div class="pregen"><div class="regen one"><button class="sec" data-act="roll"><b>物件を探す</b><small>固定したものは残す</small></button></div></div>
+  </section>
+  <div class="meals one"><article class="meal on"><header><h2>物件情報${TIP('bres')}</h2></header>
+  <div class="again one"><button class="ol" data-act="roll">もう一度探す</button></div>
+  ${nl?`<p class="lkn"><span><b>固定中</b>${nl}か所</span><button class="txt" data-act="unlock">全部外す</button></p>`:''}
+  ${S.b.map(bCard).join('')}
+  <div class="txh"><p class="sh">コピーされる文章</p><button class="ol mini" data-act="copy">${CPI}コピー</button></div>
+  <p class="txb pre">${esc(textB(S.b))}</p>
+  <div class="acts more dk"><button class="ol" data-act="save">物件を保存</button></div>
+  </article></div></div>`}
+/* ---------- 間取りの図 ----------
+   図の上で間取りを作る。部屋の順番＝図の並び順。r.v＝段の分け方
+   押す→下に編集バー。選んだ部屋は、引っぱってほかの部屋と入れかえられる */
+const COL=[['w',/風呂|浴室|バス$|洗面|トイレ|サウナ|プール/],['k',/キッチン|台所|^DK$|ダイニング|食堂/],['l',/リビング|LDK|ラウンジ|囲炉裏|応接|店舗|喫茶|花屋|古本屋|定食屋|パン屋|美容室|^バー$|ホール|広間/],['t',/和室|座敷|仏間|縁側/],['b',/寝室|洋室|居室|個室|客室|客間|離れ|\}\}の部屋|きょうだいの部屋|住人の部屋|使用人の部屋/]];
+const colOf=n=>(COL.find(([,q])=>q.test(n))||['h'])[0];
+const OUTN=/バルコニー|ベランダ|テラス|庭|駐車場|デッキ|屋上/;
+const PAT={1:[[1]],2:[[2]],3:[[1,2],[2,1]],4:[[2,2],[1,3],[1,2,1]],5:[[2,3],[1,2,2],[2,1,2]],6:[[2,2,2],[1,2,3],[2,3,1]],7:[[2,2,3],[1,3,3],[2,3,2]],8:[[2,3,3],[1,2,2,3]],9:[[3,3,3],[2,2,2,3]]};
+const roomW=x=>{const R=x.id?ROOM[x.id]:{};return x.j||(R.a?Math.max(1,Math.round(R.a/1.62)):4)};
+const isOut=x=>x.id?!!ROOM[x.id].o:OUTN.test(x.n);
+/* c＝{n:名前, s:小さい字, w:広さ, o:外, a:ボタンの属性, lk:固定, on:選んでいる} */
+const fCell=(c,g)=>`<button class="fc f${c.o?'o':c.b?'b':colOf(c.n)}${c.on?' sel':''}${c.ng?' ng':''}${c.d&&c.n!=='開かずの間'?' d'+c.d:''}${/^(暗い部屋|開かずの間)$/.test(c.n)?' dim':''}" style="flex:${g.toFixed(2)} 1 0" ${c.a} aria-label="${esc(c.n)}${c.on?'（選択中）':''}"><b>${esc(c.n)}</b>${c.s?`<span>${c.s.split('、').map((q,i,a)=>`<u>${esc(q)}${i<a.length-1?'、':''}</u>`).join('')}</span>`:''}${c.lk?`<i>${LOCK(true)}</i>`:''}</button>`;
+/* 廊下：室内が3部屋以上の階に通す。どの部屋も廊下に面するように並べ、廊下側にドアをつける
+   6部屋までは横の廊下をはさんで上下2段か、縦の廊下をはさんで左右2列。7部屋からは左右2列 */
+const SPL={3:[1,2],4:[2,1,2,3],5:[2,3],6:[3]};
+const hasCo=(n,co)=>co&&n>=3;
+function figOf(C,v,co=true){const q=C.filter(c=>!c.o),O=C.filter(c=>c.o),n=q.length,sm=r=>r.reduce((s,c)=>s+c.w,0);let h='';
+ if(hasCo(n,co)){const col=n>6||n>3&&v%3===2,k=col?Math.ceil(n/2):SPL[n][v%SPL[n].length],A=q.slice(0,k),B=q.slice(k),mx=Math.max(sm(A),sm(B)),cell=(r,d)=>{const m=Math.max(...r.map(c=>c.w));return r.map(c=>fCell({...c,d},Math.max(c.w,m*.36,2))).join('')},way='<div class="fway"><span>廊下</span></div>';
+  h=col?`<div class="fp fcols" style="min-height:${Math.max(A.length,B.length)*78}px;grid-template-columns:${Math.max(sm(A),mx*.7).toFixed(1)}fr 30px ${Math.max(sm(B),mx*.7).toFixed(1)}fr"><div class="fcl">${cell(A,'r')}</div>${way}<div class="fcl">${cell(B,'l')}</div></div>`
+  :`<div class="fp">${[[A,'b'],[B,'t']].map(([r,d])=>`<div class="fr2" style="min-height:${Math.round(66+56*sm(r)/mx)}px">${cell(r,d)}</div>`).join(way)}</div>`}
+ else if(n){const R=[];let P=PAT[n]?PAT[n][v%PAT[n].length]:null,i=0;if(!P){P=[];for(let k=n;k>0;k-=3)P.push(Math.min(3,k))}P.forEach(k=>R.push(q.slice(i,i+=k)));const mx=Math.max(1,...R.map(sm));
+  h=`<div class="fp">${R.map(r=>{const m=Math.max(...r.map(c=>c.w));return `<div class="fr2" style="min-height:${Math.round(62+56*sm(r)/mx)}px">${r.map(c=>fCell(c,Math.max(c.w,m*.36,2))).join('')}</div>`}).join('')}</div>`}
+ for(let k=0;k<O.length;k+=2)h+=`<div class="fr2 out">${O.slice(k,k+2).map(c=>fCell(c,1)).join('')}</div>`;return h}
+let sel=-1,swp=false;
+const figR=r=>`<div class="fig${swp?' swp':''}">${KIND[r.k].sec.map(s=>{const C=r.rm.map((x,i)=>[x,i]).filter(([x])=>x.f===s).map(([x,i])=>({n:x.n,s:S.it?x.d:'',w:roomW(x),o:isOut(x),b:isP(x.id),a:`data-act="sel" data-i="${i}"`,lk:x.lk,on:i===sel,ng:swp&&i!==sel&&S.r.rm[sel]&&!canSwap(S.r.rm[sel],x)}));return `<p class="fsec">${s}</p>${figOf(C,r.v,S.co)}<button class="dash fadd" data-act="pick" data-k="rm" data-i="-1" data-f="${esc(s)}"${r.rm.length>=MAXR?' disabled':''}>＋ ${/外|テラス/.test(s)?s==='外'?'庭やベランダなどを追加':'場所を追加':esc(s)+'に部屋を追加'}</button>`}).join('')}</div>`;
+const figB=b=>b.rm.length?`<div class="fig">${figOf(b.rm.map((x,j)=>{const v=parseFloat(x.v.replace(/[^\d.]/g,''))||4;return {n:x.n,s:x.v,w:x.v.includes('㎡')?v/1.62:v,o:OUTN.test(x.n),a:`data-act="bp" data-i="0" data-k="rm" data-j="${j}"`}}).sort((a,c)=>c.w-a.w),0)}</div>`:'';
+/* 編集バー */
+function drawEd(){const e=$('#ed'),x=tab==='main'&&S.md!=='b'?S.r.rm[sel]:null;e.hidden=!x;if(!x){sel=-1;swp=false;return}
+ e.innerHTML=swp?`<div class="edh"><b>入れかえる部屋を押してね</b><button class="ol" data-act="swp">やめる</button></div>`:
+ `<div class="edh"><b>${esc(x.n)}</b>${isOut(x)?'':`<div class="stp"><button data-act="rz" data-id="-1" aria-label="せまくする">−</button><span>広さ</span><button data-act="rz" data-id="1" aria-label="広くする">＋</button></div>`}<button class="edx" data-act="edx" aria-label="編集を閉じる"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></button></div>
+ <div class="edb"><button class="ol" data-act="pick" data-k="rm" data-i="${sel}">部屋を変える</button><button class="ol" data-act="swp">入れかえ</button><button class="ol" data-act="lock" data-k="rm" data-i="${sel}">${x.lk?'固定を外す':'固定する'}</button><button class="ol" data-act="rmx">消す</button></div>`}
+/* 置ける場所：室内の部屋は外に置けない。庭などは室内に置けない。玄関や屋根裏などは決まった階だけ */
+const outS=f=>/外|テラス/.test(f),ONLY=['gen','hoL','siG','yoH','yoC','yoR','rok','lof','dom','kai','haE','haC'];
+const allow=(r,id,f)=>!id||cand(r,f).includes(id)||!ONLY.includes(id)&&(ROOM[id].sh?false:!!ROOM[id].o===outS(f));
+const canSwap=(a,b)=>a.f===b.f||allow(S.r,a.id,b.f)&&allow(S.r,b.id,a.f);
+function swapR(a,b){const L=S.r.rm;if(a===b||!L[a]||!L[b])return;if(!canSwap(L[a],L[b])){const x=allow(S.r,L[a].id,L[b].f)?[L[b],L[a].f]:[L[a],L[b].f];render();toast('「'+x[0].n+'」は'+(x[1]==='外'?'外':x[1])+'に置けません');return}snap();[L[a],L[b]]=[L[b],L[a]];[L[a].f,L[b].f]=[L[b].f,L[a].f];sel=b;swp=false;commit();toast('入れかえました',true)}
+function selR(i){if(swp){swapR(sel,i);return}sel=sel===i?-1:i;render();const e=$('.fc.sel');if(e){const b=e.getBoundingClientRect(),lim=innerHeight-190;if(b.bottom>lim)sBox().scrollBy({top:b.bottom-lim+10,behavior:'smooth'})}}
+function resize(d){const x=S.r.rm[sel];if(!x)return;const w=roomW(x),n=Math.max(1,Math.min(60,(d>0?Math.floor(w):Math.ceil(w))+d*(w>=20?2:1)));if(n===x.j)return;snap();x.j=n;x.lk=true;sync(S.r);commit()}
+/* 選んだ部屋を引っぱって、ほかの部屋の上で放すと入れかえ */
+let drg=null,noClick=0;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.fc.sel');if(c&&!swp)drg={x:e.clientX,y:e.clientY,c,on:false,t:null}});
+document.addEventListener('pointermove',e=>{if(!drg)return;const dx=e.clientX-drg.x,dy=e.clientY-drg.y;if(!drg.on&&Math.hypot(dx,dy)<8)return;drg.on=true;drg.c.classList.add('drg');drg.c.style.transform=`translate(${dx}px,${dy}px)`;
+ const t=document.elementFromPoint(e.clientX,e.clientY),q=t&&t.closest('.fc[data-act=sel]');if(drg.t&&drg.t!==q)drg.t.classList.remove('ov');drg.t=q&&q!==drg.c?q:null;if(drg.t)drg.t.classList.add('ov')});
+const endD=e=>{const d=drg;drg=null;if(!d||!d.on)return;noClick=Date.now();if(d.t&&e.type==='pointerup')swapR(+d.c.dataset.i,+d.t.dataset.i);else render()};
+document.addEventListener('pointerup',endD);document.addEventListener('pointercancel',endD);
+document.addEventListener('click',e=>{if(Date.now()-noClick<350&&e.target.closest&&e.target.closest('.fig')){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* 部屋数を合わせる */
+const EXTRA=['wa','sho','shu','gue','emp','yo','ima','nan'];
+function fitN(r){if(!S.rn||KIND[r.k].nj)return;const K=KIND[r.k],cnt=()=>r.rm.filter(x=>x.id&&ROOM[x.id].p).length;let g=0;
+ while(cnt()>S.rn&&g++<12){const i=r.rm.findIndex(x=>!x.lk&&x.id&&ROOM[x.id].p&&EXTRA.includes(x.id)&&x.id!=='ima'||!x.lk&&['zas','han','yoG','viG','haR'].includes(x.id));if(i>=0){r.rm.splice(i,1);continue}
+  break}
+ while(cnt()<S.rn&&r.rm.length<MAXR){const wa=!r.rm.some(x=>x.id==='wa')&&['ie','man','apa','dan','mis'].includes(r.k)&&Math.random()<.4;r.rm.push(wa?mkRoom('wa',K.sec[r.k==='ie'?0:K.bf],r):mkRoom('yo',K.sec[K.bf],r))}}
+
+const VIEWS={
+ main(){if(S.md==='b')return mainB();const r=S.r,K=KIND[r.k],nl=nLock(r),sum='家具など：'+(S.it?'あり':'なし')+'／廊下：'+(S.co?'あり':'なし');
+  return `<div class="duo"><section class="panel">
+  ${mdRow()}
+  <div class="prow"><span class="lab">建物${TIP('kind')}</span><div>${kindSel()}</div></div>
+  <div class="prow ppl2"><span class="lab">住む人${TIP('who')}</span><div class="pl">
+   ${S.us?`<div class="pr"><b>{{user}}</b><button data-act="pdel" data-id="use" aria-label="{{user}}を外す">×</button></div>`:''}${Array.from({length:+S.who},(_,i)=>`<div class="pr"><input id="pn${i+1}" data-pn="${i}" value="${esc(S.ns[i])}" maxlength="10" placeholder="${i?'名前を入力':'{{char}}（名前を入力）'}" aria-label="${i+1}人目の名前" autocomplete="off" enterkeyhint="done"><button data-act="pdel" data-id="${i+1}" aria-label="${i+1}人目を外す">×</button></div>`).join('')}
+   <div class="pa">${S.us?'':'<button class="dash" data-act="padd" data-id="use">＋ {{user}}</button>'}${+S.who<4?'<button class="dash" data-act="padd" data-id="p">＋ キャラ</button>':''}</div><small>1人に1つ、部屋ができます</small></div></div>
+  <div class="prow"><span class="lab">部屋数${TIP('rn')}</span><div>${seg('sz',S.sz,[['s','少なめ'],['m','ふつう'],['l','多め']])}</div></div>
+  <button class="more" data-act="det" aria-expanded="${det}"><b>くわしく</b><span>${esc(sum)}</span></button>
+  ${det?`<div class="prow"><span class="lab">家具など${TIP('it')}</span><div>${seg('it',S.it?1:0,[[1,'あり'],[0,'なし']])}</div></div>
+  ${S.it?`<div class="prow"><span class="lab">タイプ${TIP('ty')}</span><div><select id="ty" class="zsel" aria-label="住人のタイプを選ぶ"><option value="">決めない</option><optgroup label="性格">${Object.keys(TYPE).map(k=>`<option value="${k}"${S.ty===k?' selected':''}>${TYPE[k]}</option>`).join('')}</optgroup><optgroup label="趣味">${Object.keys(HOBBY).map(k=>`<option value="h:${k}"${S.ty==='h:'+k?' selected':''}>${HOBBY[k].n}</option>`).join('')}</optgroup></select>${S.ty==='h:own'?`<input id="hn" class="nmi" value="${esc(S.hn)}" maxlength="14" placeholder="例：釣り" aria-label="趣味を入力" autocomplete="off" enterkeyhint="done">`:''}</div></div>`:''}
+  <div class="prow"><span class="lab">廊下${TIP('co')}</span><div>${seg('co',S.co?1:0,[[1,'あり'],[0,'なし']])}</div></div>
+  <div class="prow"><span class="lab">築年数と㎡${TIP('jo')}</span><div>${seg('jo',S.jo?1:0,[[1,'あり'],[0,'なし']])}</div></div>
+  <div class="prow"><span class="lab">家のクセ${TIP('qn')}</span><div>${seg('qn',S.qn,[[0,'なし'],[2,'2つ'],[4,'4つ']])}</div></div>`:''}
+  <div class="pregen"><div class="regen one"><button class="sec" data-act="roll"><b>間取りを作る</b><small>固定したものは残す</small></button></div></div>
+  </section>
+  <div class="meals one"><article class="meal on"><header><h2>間取り${TIP('res')}</h2></header>
+  <div class="again"><button class="ol" data-act="roll">もう一度作る</button><button class="ol" data-act="relay">並べ方だけ変える</button></div>
+  ${nl?`<p class="lkn"><span><b>固定中</b>${nl}か所</span><button class="txt" data-act="unlock">全部外す</button></p>`:''}
+  <button class="hs" data-act="base">${esc(r.nm)}<small>${esc(facts(r).join('／'))}</small></button>
+  ${figR(r)}
+  ${r.qk.length||S.qn?`<p class="sh">この家のクセ</p>${r.qk.length?`<ul class="items">${r.qk.map(qRow).join('')}</ul>`:''}<div class="cacts one"><button class="dash" data-act="pick" data-k="qk" data-i="-1"${r.qk.length>=MAXQ?' disabled':''}>＋ クセを追加</button></div>`:''}
+  <div class="txh"><p class="sh">コピーされる文章</p><button class="ol mini" data-act="copy">${CPI}コピー</button></div>
+  <p class="txb pre">${esc(text(r))}</p>
+  <div class="acts more dk"><button class="ol" data-act="save">間取りを保存</button></div>
+  </article></div></div>`},
+ saved(){return `<h2>保存した間取り${TIP('saved')}</h2><p class="muted">この端末のブラウザの中にだけ残ります。機種変更の前には、設定から書き出してください。</p>
+  <div class="grid">${S.saved.map(s=>s.b?`<article class="card sv"><header><h3>${esc(s.b.length>1?'物件 '+s.b.length+'件':s.b[0].nm)}</h3></header><p class="svt">${s.b.map(b=>esc([s.b.length>1?b.nm:'',b.pr,b.ld,b.ar].filter(Boolean).join('／'))).join('<br>')}</p><details><summary>文章を見る</summary><p class="txb pre">${esc(textB(s.b))}</p></details>
+  <div class="acts"><button class="pri" data-act="sopen" data-id="${esc(s.id)}">開く</button><button class="ol" data-act="scopy" data-id="${esc(s.id)}">コピー</button><button class="txt" data-act="sdel" data-id="${esc(s.id)}">削除</button></div></article>`:`<article class="card sv"><header><h3>${esc(s.r.nm)}</h3></header><p class="svt">${esc(facts(s.r).join('／'))}</p><p class="muted svr">${esc(s.r.rm.map(x=>x.n).join('・'))}</p><details><summary>文章を見る</summary><p class="txb pre">${esc(text(s.r))}</p></details>
+  <div class="acts"><button class="pri" data-act="sopen" data-id="${esc(s.id)}">開く</button><button class="ol" data-act="scopy" data-id="${esc(s.id)}">コピー</button><button class="txt" data-act="sdel" data-id="${esc(s.id)}">削除</button></div></article>`).join('')||'<p class="muted">まだありません。間取りの画面の「間取りを保存」で、ここに残せます。</p>'}</div>`},
+ more(){return `<div class="backup"><h2>設定</h2>
+  <section class="bsec"><p class="sh">書き出す</p><p>保存した間取りを、文字にしてコピーします。メモアプリなどに貼って保管できます。</p><div class="acts"><button class="pri" data-act="bk">全データをコピー</button></div></section>
+  <section class="bsec"><p class="sh">読み込む</p><textarea id="imp" rows="4" placeholder="コピーしたデータをここに貼り付け" aria-label="読み込むデータ"></textarea><div class="acts" style="margin-top:8px"><button class="sec" data-act="imp">読み込む</button></div><p class="muted">保存した間取りに追加されます（上書きはしません）。</p></section>
+  <section class="bsec"><p class="sh">リクエスト</p><a class="mreq" href="https://marshmallow-qa.com/2droblp3iv5rjwg" target="_blank" rel="noopener">マシュマロでリクエストを送る</a></section>
+  <section class="bsec"><p class="sh">データを消す</p><button class="txt" data-act="wipe">すべてのデータを消す</button></section></div>`}
+};
+function applyTheme(){const d=S.theme==='dark',b=$('#thm');document.documentElement.setAttribute('data-mode',d?'dark':'light');b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',d?'ライトモードにする':'ダークモードにする')}
+function render(){applyTheme();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));$('#view').innerHTML=VIEWS[tab]();
+ const ab=$('#abar'),m=tab==='main';document.body.classList.toggle('k',m);ab.hidden=!m;ab.innerHTML=m?`<button class="ol" data-act="save">${S.md==='b'?'物件':'間取り'}を保存</button><span class="cpw"><button class="pri cp" data-act="copy">${CPI}文章をコピー</button></span>`:'';drawEd();if(sel>=0)ab.hidden=true}
+function lockScroll(on){const b=document.body;if(on){if(b.classList.contains('lock'))return;lockY=sBox().scrollTop;b.style.top=-lockY+'px';b.classList.add('lock')}else if(b.classList.contains('lock')){b.classList.remove('lock');b.style.top='';sBox().scrollTo(0,lockY)}}
+function openM(h,full){$('#mbody').innerHTML=h;$('#modal').classList.toggle('full',full===true);$('#modal').classList.toggle('sheet',full==='sheet');$('#modal').hidden=false;lockScroll(true);$('.mbox').scrollTop=0}
+function closeM(){if(ctx)readF();const ch=ctx&&ctx.sn,ms=ctx&&(ctx.msg||(ctx.add?'追加しました':'変えました'));if(ch){fixQ(S.r);sync(S.r)}ctx=null;$('#modal').hidden=true;$('#mbody').innerHTML='';lockScroll(false);if(ch){commit();toast(ms,true)}}
+function ask(m,f,l){openM(`<h3>確認</h3><p>${esc(m)}</p><div class="mb"><button class="danger" data-act="yes">${esc(l||'削除する')}</button><button class="ol" data-act="mclose">キャンセル</button></div>`);pend=f}
+const sn1=()=>{if(!ctx.sn){snap();ctx.sn=true}};
+const chip=(v,l,on)=>`<button class="chip${on?' on':''}" data-act="set" data-id="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
+const opt=(v,on)=>`<button class="opt${on?' on':''}" data-act="sd" data-id="${esc(v)}" aria-pressed="${!!on}">${esc(v)}</button>`;
+const fld=(id,l,v,ph,n)=>`<div class="fd"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" placeholder="${esc(ph)}" maxlength="${n}" autocomplete="off" enterkeyhint="done"></div>`;
+const selF=(id,l,a,cur)=>`<div class="fd"><label for="${id}">${l}</label><select id="${id}">${a.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+/* 入力欄の中身を取りこむ（変わったときだけ） */
+function readF(){if(!ctx||!ctx.k)return;if(ctx.k==='b'){readB();return}const r=S.r,k=ctx.k,v=id=>{const x=$('#'+id);return x?x.value.trim():null};
+ if(k!=='rm'&&k!=='qk'){const a=v('f1');if(a!==null&&a!==r[k]&&(a||k!=='nm')){sn1();r[k]=str(a,40);r.lk[k]=true}return}
+ const L=r[k],n=v('f1');if(n===null)return;let x=L[ctx.i];
+ if(!x){if(!n)return;if(L.length>=(k==='rm'?MAXR:MAXQ)){toast('これ以上は追加できません');return}sn1();x=k==='rm'?{f:ctx.f,id:'',n,j:0,d:'',lk:true}:{n,lk:true};L.push(x);ctx.i=L.length-1}
+ if(n&&n!==x.n){sn1();x.n=n;x.lk=true}
+ if(k==='rm'){const d=v('f2'),f=v('f4');if(d!==null&&d!==x.d){sn1();x.d=d;x.lk=true}if(f&&f!==x.f){sn1();x.f=f;x.lk=true}}}
+/* その場所に入れられる部屋 */
+function cand(r,f){const K=KIND[r.k],i=K.sec.indexOf(f),o=new Set();if(K.shop&&i===0)K.shop.forEach(x=>o.add(x));['s','m','l'].forEach(z=>[...K.pl[z][i][0],...K.pl[z][i][1]].forEach(x=>o.add(x)));if(i===K.bf)[...K.be[1].flat(),...Array.from({length:+S.who},(_,q)=>'p'+(q+1)),'use',...(r.k==='hai'?[]:['fut','oya'])].forEach(x=>o.add(x));if(!/外|テラス/.test(f)&&!K.nj)o.add('yo');if(['ie','bes','yok'].includes(r.k)&&/外/.test(f))o.add('poo');return [...o]}
+/* 建物の名前・階数・間取りを書きかえる */
+function openBase(){const r=S.r;openM(`<div class="pk"><div class="pkh"><h3>基本を変える</h3></div><div id="dbody"><ul class="items">${BASE.filter(([k])=>r[k]&&(S.jo||!['yr','ar'].includes(k))).map(([k,l])=>`<li class="${r.lk[k]?'lkd':''}"><button class="it" data-act="pick" data-k="${k}" data-i="0"><span class="cat">${l}</span><span class="nm">${esc(r[k])}</span></button></li>`).join('')}</ul></div><div class="pkf"><button class="ol" data-act="mclose">閉じる</button></div></div>`,'sheet')}
+function openPick(k,i,f){const r=S.r,K=KIND[r.k],o=[],grp=(l,b)=>b&&o.push(`<p class="dl">${l}</p><div class="dch">${b}</div>`),top=ctx&&ctx.k===k&&$('#dbody')?$('#dbody').scrollTop:0,sn=ctx&&ctx.k===k&&ctx.sn,L=r[k],x=k==='rm'||k==='qk'?L[i]:null,ad=i<0,nq=ctx&&ctx.k===k&&ctx.nq!==undefined?ctx.nq:r.qk.length,tb0=ctx&&ctx.k===k&&ctx.tb;
+ f=f||(x&&x.f);let ttl=(BASE.find(q=>q[0]===k)||[])[1];
+ const base=ad&&ctx&&ctx.k===k&&ctx.base||(k==='rm'?r.rm.map(t=>t.id):[]);
+ if(k==='rm'){const c=cand(r,f);
+  if(ad){ttl=f+'に部屋';grp('候補から選ぶ（いくつでも）',c.filter(q=>REP.includes(q)||!base.includes(q)).map(q=>chip(q,rLab(q),r.rm.some(t=>t.id===q&&!REP.includes(q)))).join(''));o.push('<p class="dl own">自分で書く</p>',fld('f1','名前','','例：水槽の部屋',20),...(S.it?[fld('f2','置いてある物（なくてもOK）','','例：大きな水槽、丸椅子',60)]:[]))}
+  else{ttl=x.n;const tb=ctx&&ctx.k===k&&ctx.i===i&&S.it&&ctx.tb||'r',free=q=>q===x.id||REP.includes(q)||!r.rm.some(t=>t.id===q),ex=[...new Set(K.sec.filter(q=>q!==f).flatMap(q=>cand(r,q)))].filter(q=>!c.includes(q)&&free(q)&&allow(r,q,f));
+   o.push(`${S.it?`<div class="ptab">${seg('ptab',tb,[['r','部屋を変える'],['d','置いてある物']])}</div>`:''}<div data-pane="r"${tb==='r'?'':' hidden'}>`);
+   grp('どの部屋にする？',c.filter(free).map(q=>chip(q,rLab(q),q===x.id)).join(''));grp('そのほか',ex.map(q=>chip(q,rLab(q))).join(''));
+   o.push(`${selF('f4','場所',K.sec.filter(q=>q===x.f||allow(r,x.id,q)).map(q=>[q,q]),x.f)}`,fld('f1','名前を書きかえる',x.n,'例：水槽の部屋',20),`</div><div data-pane="d"${tb==='d'?'':' hidden'}>`);
+   if(x.id){const D=descs(x.id,r.k),ks=[...new Set(['_',r.ty,...Object.keys(D)])].filter(q=>D[q]);o.push('<p class="dl">置いてある物を選ぶ</p><div class="list">'+ks.flatMap(q=>D[q]).map(q=>opt(q,q===x.d)).join('')+'</div>')}
+   o.push(fld('f2','自分で書く',x.d,'例：ソファ、観葉植物',60),'</div>')}}
+ else if(k==='qk'){ttl='この家のクセ';o.push(fld('f1','自分で入力',x?x.n:'','例：屋上に、だれかが置いた椅子がある',60));QG.forEach(([g,l])=>o.push(`<p class="dl">${l}</p><div class="list">${qList(g,r).map(([q])=>opt(q,x?x.n===q:r.qk.some(t=>t.n===q))).join('')}</div>`))}
+ else{const c=k==='nm'?[K.n]:k==='fl'?[...new Set(Array.from({length:12},()=>K.sp(S.sz)))].slice(0,5):k==='yr'?['新築','築3年','築12年','築25年','築40年','築90年']:k==='ld'||k==='ar'?[k==='ld'?calcLd(r):calcAr(r)].filter(Boolean):[];
+  o.push(fld('f1','自分で入力',r[k],{nm:'例：平屋の一軒家',fl:'例：3階建て',yr:'例：築20年',ld:'例：3LDK',ar:'例：約80㎡'}[k],k==='fl'?30:16));grp(k==='ld'||k==='ar'?'のっている部屋から計算':'候補から選ぶ',c.map(q=>chip(q,q,r[k]===q)).join(''))}
+ openM(`<div class="pk"><div class="pkh"><h3>${esc(ttl)}を${ad?'追加':'変える'}</h3></div><div id="dbody">${o.join('')}</div><div class="pkf">${x?'<button class="ol" data-act="del">これを消す</button>':''}<button class="pri" data-act="mclose">決定</button></div></div>`,'sheet');
+ ctx={k,i,f,sn,nq,tb:tb0||'r',add:ad,base:ad?base:null};$('#dbody').scrollTop=top}
+const keepF=fn=>{const a=['f1','f2'].map(q=>[q,($('#'+q)||{}).value]);fn();a.forEach(([q,v])=>{const e=$('#'+q);if(e&&v!==undefined)e.value=v})};
+/* 部屋を選ぶ。追加の画面では、押した分だけ増えて、もう一度押すと外れる */
+function setv(id){if(ctx.k==='b'){setB(id);return}const r=S.r,{k,i,f}=ctx;
+ if(k!=='rm'){sn1();r[k]=id;r.lk[k]=!(k==='nm'||k==='ld'||k==='ar');commit();openPick(k,0);return}
+ if(ctx.add){const j=REP.includes(id)?-1:r.rm.findIndex(t=>t.id===id);if(j<0&&r.rm.length>=MAXR){toast('これ以上は追加できません');return}sn1();if(j>=0)r.rm.splice(j,1);else r.rm.push({...mkRoom(id,f,r),lk:true});sync(r);commit();keepF(()=>openPick(k,-1,f));return}
+ /* 部屋を変えたら、すぐ図にもどる */
+ sn1();const w=r.rm[i];r.rm[i]={...mkRoom(id,w.f,r),lk:true};ctx.msg='「'+rLab(id)+'」にしました';ctx.k='';closeM()}
+/* 中身・クセを選ぶ */
+function setd(t){const r=S.r,{k,i}=ctx;
+ if(k==='rm'){sn1();const x=r.rm[i];x.d=t;x.lk=true;const e=$('#f2');if(e)e.value=t;commit();document.querySelectorAll('#dbody .opt').forEach(b=>{const on=b.dataset.id===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
+ const j=r.qk.findIndex(q=>q.n===t);
+ if(ctx.add){if(j<0&&r.qk.length>=MAXQ){toast('これ以上は追加できません');return}sn1();if(j>=0)r.qk.splice(j,1);else r.qk.push({n:t,lk:true});ctx.nq=r.qk.length;commit();keepF(()=>openPick(k,-1));return}
+ sn1();if(j>=0&&j!==i)r.qk[j]=r.qk[i];r.qk[i]={n:t,lk:true};commit();openPick(k,i)}
+function delX(){if(ctx.k==='b'){delB();return}const r=S.r,{k,i}=ctx;sn1();r[k].splice(i,1);if(k==='qk')ctx.nq=r.qk.length;ctx.msg='消しました';ctx.k='';closeM()}
+function showRes(){const e=$('.hs')||$('.meal .items');if(!e||matchMedia('(min-width:900px)').matches)return;sBox().scrollTo({top:e.getBoundingClientRect().top+sBox().scrollTop-10,behavior:'instant'})}
+function doImport(t){let o;try{o=JSON.parse(t)}catch(e){toast('読み込めないデータです');return}if(!o||o.app!=='madori-gen'||!Array.isArray(o.saved)){toast('間取りジェネレーターのデータではないようです');return}const a=norS(o).saved;S.saved=S.saved.concat(a).slice(0,200);commit();toast(a.length+'件を読み込みました')}
+function openGuide(){openM(`<div class="guide">
+<div class="hero">
+<div class="hc l"><p class="hb">どんな家に<br>住んでるんだろう…</p><img src="boy.webp" alt="" width="240" height="424"></div>
+<div class="hc r"><p class="hb pk">そんな時は<br><em>このツール！</em></p><img src="girl.webp" alt="" width="240" height="360"></div>
+<div class="htitle"><span>AIチャット・ロールプレイ用</span><b><em>間取り</em>ジェネレーター</b></div>
+</div>
+<p>AIチャットのロールプレイで使う、キャラの家の間取りを作るツールです。図の上で部屋を動かして、<mark>そのままチャットに貼れる形でコピー</mark>できます。</p>
+<p class="sh">使い方</p><ol class="gsteps">
+<li><b>建物とキャラを選ぶ</b><span>${Object.values(KIND).map(K=>K.n).join('、')}の${Object.keys(KIND).length}種類。<mark>「おまかせ」</mark>なら、作るたびに建物が変わります。</span></li>
+<li><b>図の上で直す</b><span><mark>図の部屋を押す</mark>と、広さを変える、ほかの部屋にする、入れかえる、消す、ができます。選んだ部屋は、指で引っぱっても入れかえられます。変えた部屋は固定されて、作り直しても残ります。</span></li>
+<li><b>コピーして貼る</b><span>画面下の「文章をコピー」で、<mark>~~~で囲んだ文章</mark>がコピーされます。</span></li></ol>
+<p class="sh">もっと便利に</p><ul class="glist"><li><b>家具など</b>　「くわしく」で「あり」にすると、家具ものせられます。住人の性格や趣味に合わせることもできます。</li><li><b>物件情報</b>　「使いみち」を「物件情報」にすると、家賃や条件つきの空き物件になります。部屋探しや内見の場面に使えます。3件くらべることもできます。</li><li><b>この家のクセ</b>　会話のきっかけになる特徴です。「くわしく」を開くと足せます。恋愛展開、面白展開、ちょっとこわいの3種類から、自分で選ぶこともできます。</li></ul>
+<p class="sh">リクエスト・感想</p><div class="reqbox"><p>追加してほしい建物や部屋、感想などを、<mark>匿名で</mark>作者に送れます。</p><a class="mreq" href="https://marshmallow-qa.com/2droblp3iv5rjwg" target="_blank" rel="noopener">マシュマロでリクエストを送る</a></div>
+<p class="sh">作ったひと</p><div class="author"><b>清純派サキュバス</b><div class="alinks"><a href="https://x.com/__angelsuccubus" target="_blank" rel="noopener">X（@__angelsuccubus）</a><a href="https://zeta-ai.io/@AngelSuccubus" target="_blank" rel="noopener">zeta（@AngelSuccubus）</a></div></div>
+<div class="mb"><button class="pri" data-act="mclose">はじめる</button></div></div>`,true)}
+function openPrivacy(){openM(`<div class="guide"><h3 class="gt">プライバシーポリシー</h3>
+<p class="sh">1. 入力した情報の保存先</p><p>選んだ内容や保存した間取りは、利用者の端末のブラウザ（ローカルストレージ）の中にだけ保存されます。作者のサーバーや第三者に送信・保存されることはありません。</p>
+<p class="sh">2. 集める情報</p><p>会員登録やログインの機能はなく、個人情報を集めません。どのページが何回見られたかを知るために、アクセス計測サービス「GoatCounter」を利用しています。入力した内容は送信しません。広告は使用していません。</p>
+<p class="sh">3. 外部サービスの利用</p><p>アクセス計測の際、見たページ、リンク元、画面の大きさ、ブラウザの種類などの情報が GoatCounter に送信されます。</p><p>文字の表示に Google Fonts を利用しており、読み込みの際にIPアドレスなどが Google に送信されることがあります。また、公開しているサーバーの事業者によって、アクセス記録が自動で保存される場合があります。</p>
+<p class="sh">4. データの削除</p><p>「設定」の「すべてのデータを消す」、またはブラウザのサイトデータの削除で消せます。</p>
+<p class="sh">5. 免責・改定</p><p>本ツールの利用によって生じた損害について、作者は責任を負いかねます。本ポリシーは予告なく改定することがあります。</p>
+<p class="muted">制定日：2026年12月23日</p><div class="mb"><button class="ol" data-act="mclose">閉じる</button></div></div>`,true)}
+
+document.addEventListener('click',e=>{
+ if(e.target.id==='modal'){closeM();return}
+ const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;sel=-1;swp=false;render();sBox().scrollTo(0,0);return}
+ const id=b.dataset.id,k=b.dataset.k,i=+b.dataset.i,sv=()=>S.saved.find(x=>x.id===id),re=m=>{commit();toast(m,true)};
+ switch(b.dataset.act){
+  case 'tip':if(k==='app')openGuide();else openM(`<h3>${TIPS[k][0]}</h3><p class="tiptx">${TIPS[k][1]}</p>`);break;
+  case 'mclose':closeM();break;
+  case 'det':det=!det;render();break;
+  case 'yes':{const f=pend;pend=null;closeM();if(f)f();break}
+  case 'undo':undo();break;
+  case 'theme':S.theme=S.theme==='dark'?'':'dark';commit();break;
+  case 'about':openGuide();break;
+  case 'privacy':openPrivacy();break;
+  case 'padd':{snap();addP(id);const n=id==='use'?'{{user}}':'キャラ';re(n+'の部屋を足しました');if(id==='p'){const e=$('#pn'+S.who);if(e)e.focus({preventScroll:true})}break}
+  case 'pdel':{snap();const p=id==='use'?'use':'p'+id,x=S.r.rm.find(q=>q.id===p),n=x?x.n:'';S.r.rm=S.r.rm.filter(q=>q.id!==p);sync(S.r);re(n?'「'+n+'」を外しました':'外しました');break}
+  case 'md':{const v=id==='b'?'b':'';if(S.md===v)break;snap();S.md=v;if(v&&(!S.b||!S.any&&S.b[0].k!==S.r.k))rollB(true);commit();break}
+  case 'dl':if(S.dl===id)break;snap();S.dl=id;rollB();re(id==='s'?'売買の物件にしました':'賃貸の物件にしました');break;
+  case 'ae':if(S.ae===id)break;snap();S.ae=id;rollB();re('エリアを変えて探し直しました');break;
+  case 'cn':if(S.cn===+id)break;snap();S.cn=+id;if(S.cn===1)S.b=S.b.slice(0,1);else rollB();re(S.cn+'件にしました');break;
+  case 'b1':{snap();const p=S.b[i],u=S.b.map(x=>x.k),lk=Object.values(p.lk).some(Boolean);S.b[i]=mkB(S.any&&!lk?rnd(Object.keys(BK).filter(q=>!u.includes(q)&&(S.dl==='r'||BK[q].ns))):p.k,p);re('物件'+ABC[i]+'を変えました');break}
+  case 'bp':openB(i,k,b.dataset.j===''?undefined:+b.dataset.j);break;
+  case 'blk':S.b[i].lk[k]=!S.b[i].lk[k];commit();break;
+  case 'sz':if(S.sz===id)break;snap();S.sz=id;if(S.md==='b')rollB();else roll();re(S.md==='b'?'広さを変えて探し直しました':'部屋数を変えて作り直しました');break;
+  case 'jo':if(S.jo===(id==='1'))break;snap();S.jo=id==='1';re(S.jo?'築年数と㎡をのせました':'築年数と㎡を消しました');break;
+  case 'qn':{if(S.qn===+id)break;snap();S.qn=+id;const r=S.r;while(r.qk.length>S.qn){let j=r.qk.length-1;while(j>=0&&r.qk[j].lk)j--;if(j<0)break;r.qk.splice(j,1)}while(r.qk.length<S.qn){const n=pickQ(r);if(!n)break;r.qk.push({n,lk:false})}re('家のクセの数を変えました');break}
+  case 'roll':if(S.md==='b'){snap();rollB();re('物件が見つかりました');if(b.classList.contains('sec'))showRes();break}snap();rollAny();re(S.any?'「'+KIND[S.r.k].n+'」で作りました':'間取りを作りました');if(b.classList.contains('sec'))showRes();break;
+  case 'droll':snap();rollD();re('中身を変えました');break;
+  case 'pick':openPick(k,i,b.dataset.f);break;
+  case 'set':if(ctx)setv(id);break;
+  case 'sd':if(ctx)setd(id);break;
+  case 'del':if(ctx)delX();break;
+  case 'lock':S.r[k][i].lk=!S.r[k][i].lk;commit();break;
+  case 'ptab':if(ctx){ctx.tb=id;document.querySelectorAll('[data-pane]').forEach(q=>q.hidden=q.dataset.pane!==id);document.querySelectorAll('.ptab button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.id===id));$('#dbody').scrollTop=0}break;
+  case 'co':if(S.co===(id==='1'))break;snap();S.co=id==='1';re(S.co?'廊下を通しました':'廊下を消しました');break;
+  case 'base':sel=-1;swp=false;render();openBase();break;
+  case 'sel':selR(i);break;
+  case 'edx':sel=-1;swp=false;render();break;
+  case 'swp':swp=!swp;render();break;
+  case 'rz':resize(+id);break;
+  case 'rmx':{const x=S.r.rm[sel];if(!x)break;snap();S.r.rm.splice(sel,1);sel=-1;fixQ(S.r);sync(S.r);re('「'+x.n+'」を消しました');break}
+  case 'relay':snap();reLay();re('並べ方を変えました');break;
+  case 'it':if(S.it===(id==='1'))break;snap();S.it=id==='1';re(S.it?'置いてある物をのせました':'置いてある物を消しました');break;
+  case 'unlock':{if(S.md==='b'){S.b.forEach(x=>x.lk={});commit();toast('固定を外しました');break}const r=S.r;BASE.forEach(([q])=>r.lk[q]=false);[...r.rm,...r.qk].forEach(x=>x.lk=false);commit();toast('固定を外しました');break}
+  case 'copy':copy(wrap(S.md==='b'?textB(S.b):text(S.r)),'文章をコピーしました');break;
+  case 'save':if(S.md==='b'){const q=S.b.map(okb);if(S.saved[0]&&JSON.stringify(S.saved[0].b)===JSON.stringify(q)){toast('もう保存してあります');break}S.saved.unshift({id:uid(),b:q});store();toast('保存しました');break}if(S.saved[0]&&JSON.stringify(S.saved[0].r)===JSON.stringify(okr(S.r))){toast('もう保存してあります');break}S.saved.unshift({id:uid(),r:okr(S.r)});store();toast('保存しました');break;
+  case 'sopen':if(sv()){snap();if(sv().b){S.b=sv().b.map(okb);S.md='b';S.cn=S.b.length>1?3:1;S.dl=S.b[0].t;const u=new Set(S.b.map(x=>x.k));S.any=u.size>1;if(!S.any&&S.r.k!==S.b[0].k)setKind(S.b[0].k);tab='main';commit();sBox().scrollTo(0,0);showRes();break}S.md='';S.r=okr(sv().r);readP(S.r);S.any=false;tab='main';commit();sBox().scrollTo(0,0);showRes()}break;
+  case 'scopy':if(sv())copy(wrap(sv().b?textB(sv().b):text(sv().r)));break;
+  case 'sdel':ask('この間取りを削除しますか？',()=>{S.saved=S.saved.filter(x=>x.id!==id);commit()});break;
+  case 'bk':copy(JSON.stringify({app:'madori-gen',v:1,saved:S.saved}),'全データをコピーしました');break;
+  case 'imp':{const v=$('#imp').value.trim();if(v)doImport(v);else toast('データを貼り付けてください');break}
+  case 'wipe':ask('保存した間取りと設定をすべて消します。元に戻せません。',()=>{S=norS({});hist=[];setKind('ie');tab='main';commit()},'すべて消す');break;
+ }
+});
+/* 名前を打つと、図と文章だけをその場で書きかえる（入力欄はそのまま） */
+let nmS=false;
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.pn!==undefined)nmS=false});
+document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.pn;if(p===undefined)return;if(!nmS){snap();nmS=true}const r=S.r,i=+p+1;S.ns[i-1]=str(e.target.value,10);const x=r.rm.find(q=>q.id==='p'+i);
+ if(x)x.n=pName(i);store();const f=$('.fig'),t=$('.txb');if(f)f.outerHTML=figR(r);if(t)t.textContent=text(r)});
+let hnL=null;
+document.addEventListener('focusin',e=>{if(e.target.id==='hn')hnL=S.hn});
+document.addEventListener('change',e=>{const v=e.target.value;
+ if(e.target.id==='kind'){snap();S.any=v==='any';setKind(S.any?other(Object.keys(KIND),S.r.k):v);if(S.md==='b'){rollB(true);commit();toast('物件を探し直しました',true);return}commit();toast('「'+KIND[S.r.k].n+'」で作りました',true)}
+ if(e.target.id==='ty'){snap();S.ty=okTy(v);if(v==='h:own'&&!S.hn.trim()){commit();toast('趣味を入力してください');const h=$('#hn');if(h)h.focus({preventScroll:true});return}roll();commit();toast(v?'「'+tyN(v)+'」の部屋にしました':'ふつうの家具にしました',true)}
+ if(e.target.id==='hn'){const t=str(v,14).trim();if(t===hnL)return;snap();S.hn=t;hnL=t;setTimeout(()=>{roll();commit();toast(t?'「'+t+'」の部屋にしました':'趣味を消しました',true)},250)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&(e.target.id==='hn'||e.target.dataset.pn!==undefined)){e.preventDefault();e.target.blur();return}if(e.key==='Enter'&&!e.isComposing&&ctx&&/^f\d$/.test(e.target.id)&&e.target.tagName==='INPUT'){e.preventDefault();closeM();return}if(e.key==='Escape'){if(!$('#modal').hidden)closeM();else if(sel>=0){sel=-1;swp=false;render()}}});
+function boot(d){let o=null;try{o=JSON.parse(localStorage.getItem(KEY));if(!o){const p=JSON.parse(localStorage.getItem('madori-gen-v1'));if(p)o={theme:p.theme,saved:p.saved}}}catch(e){}
+ S=norS(o&&typeof o==='object'?o:(d&&d.r&&d.gv===2?d:{}));if(!S.r)setKind('ie');if(o&&o.pv!==2&&S.r.rm.length&&!S.r.rm.some(x=>x.id==='use')){const w=S.r.rm.some(x=>isP(x.id));if(!w){S.who='0';S.us=false;addP('p')}else S.us=false;addP('use')}S.r.rm.forEach(x=>{if(!allow(S.r,x.id,x.f)){const g=KIND[S.r.k].sec.find(q=>allow(S.r,x.id,q));if(g)x.f=g}});
+ if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
+ if(S.md==='b'&&!S.b)rollB(true);
+ store();render()}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+}
+</script>
+<script src="../kondate-generator/tools.js?v=20261223b" data-cur="madori"></script>
+</body>
+</html>
